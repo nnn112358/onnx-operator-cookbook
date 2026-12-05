@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 023] ONNX Max | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX Max。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="Max">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-math">第1章　数学演算</a></span>
+          <span class="running-right">基本例題 023　ONNX Max</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">023</span>
+              <span class="ex-chapter">第1章 数学演算（Math Operations）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 3/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX Max</h1>
+            <p class="hero-subtitle">複数入力から要素ごとの最大値を選択</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 13</span>
+                <span class="badge badge-pt">対応: torch.maximum(a, b)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__Max.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>Max オペレータは1 つ以上の入力テンソルを受け取り、各位置について要素ごとの最大値を出力します。単一テンソル内の軸に沿って最大値を集約する ReduceMax とは異なり、複数のテンソル間を要素単位で比較する点が特徴です。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">2つ以上のテンソルを重ねて、同じ位置にある値を見比べて「一番大きい数字」だけを採用します。</p>
+            <p class="chart-analogy">2回のテスト結果を見比べて、科目ごとに「良かった方の点数」だけを採用してベスト記録表を作るイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 023　ONNX Max の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p><code class="code-pill">A = [1, 8, 5]</code> と <code class="code-pill">B = [4, 3, 5]</code> を同じ位置どうしで見比べます。0 番目は <code class="code-pill">max(1, 4) = 4</code>、1 番目は <code class="code-pill">max(8, 3) = 8</code>、2 番目は <code class="code-pill">max(5, 5) = 5</code> となります。結果 <code class="code-pill">[4, 8, 5]</code> が出力されます（3個以上のテンソルを同時に比べることもできます）。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>物体検出で2つの枠の重なり領域（IoU）の左上座標を求めるときや、<code class="code-pill">max(x, eps)</code> のように下限値を別のテンソルと比べながら保証したいときに使われます。</p>
+            <p>「複数テンソル間の比較」が <code class="code-pill">Max</code>、「1つのテンソル内の行や列から最大値を選ぶ」のが <code class="code-pill">ReduceMax</code>、「画像の局所枠から最大値を選ぶ」のが <code class="code-pill">MaxPool</code> です。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 13）</h2>
+          <div class="formula-box">max_out[i] = max(data_0[i], data_1[i], ..., data_{k-1}[i])</div>
+          <div class="book-prose">
+            <p>すべての入力テンソルは NumPy 互換のルールでブロードキャスト可能な形状である必要があります。</p>
+            <p>この演算子は可変個のテンソルを含む入出力構成を扱います。固有の属性（設定パラメータ）はありません。各入出力の型と形状は表のとおりです。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 023-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">data_0, data_1, ...</code></td>
+              <td><code class="code-pill">T（可変長: 1個以上）</code></td>
+              <td><code class="code-pill">任意形状（相互にブロードキャスト可能）</code></td>
+              <td>比較対象となる 1 つ以上の入力テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">max</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">ブロードキャスト後の共通形状</code></td>
+              <td>各要素位置の最大値からなる出力テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 023　NumPy による ONNX Max の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_max(*tensors: np.ndarray) -&gt; np.ndarray:
+    out = tensors[0]
+    for t in tensors[1:]:
+        out = np.maximum(out, t)
+    return out
+
+A = np.array([1, 5, 3], dtype=np.float32)
+B = np.array([4, 2, 3], dtype=np.float32)
+C = np.array([2, 6, 1], dtype=np.float32)
+print(onnx_max(A, B, C))
+# [4. 6. 3.]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>1 つのテンソルの軸方向に最大値を縮約したい場合は Max ではなく ReduceMax（または空間局所最大値なら MaxPool）を使用します。入力が 3 つ以上でも 1 つの Max ノードでまとめて記述できます。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Min.html">例題 025 Min（p. 25）</a>、<a class="inline-ref" href="Clip.html">例題 010 Clip（p. 10）</a>、<a class="inline-ref" href="ReduceMax.html">例題 128 ReduceMax（p. 128）</a>、<a class="inline-ref" href="MaxPool.html">例題 149 MaxPool（p. 149）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 23 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="LogCumSumExp.html">
+          <span class="pager-dir">← 前のページ（p. 22）</span>
+          <span class="pager-title">発展例題 022　LogCumSumExp</span>
+        </a>
+            <a class="book-pager-link next" href="Mean.html">
+          <span class="pager-dir">次のページ（p. 24） →</span>
+          <span class="pager-title">基本例題 024　Mean</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[重要例題 043] ONNX MatMul | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX MatMul。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="MatMul">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-linalg">第2章　線形代数</a></span>
+          <span class="running-right">重要例題 043　ONNX MatMul</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge important">重要例題</span>
+              <span class="ex-number">043</span>
+              <span class="ex-chapter">第2章 線形代数（Linear Algebra）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 5/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX MatMul</h1>
+            <p class="hero-subtitle">ベクトルや行列の積をバッチ単位で計算</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 13</span>
+                <span class="badge badge-pt">対応: torch.matmul(a, b) / a @ b</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__MatMul.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>MatMul オペレータはNumPy の <code class="code-pill">numpy.matmul</code> と完全に同じ規則で行列乗算を実行します。2 次元行列同士の積だけでなく、Transformer の Multi-Head Attention における Q×K^T や Attention×V のような 3D/4D バッチ行列積（Batched MatMul）を 1 ノードで表現できるため、現代の LLM・ViT モデルの中核を担います。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">左の行列の横 1 行と右の行列の縦 1 列を掛けて足し合わせる行列積です。ディープラーニングの計算の中心を担う演算です。</p>
+            <p class="chart-analogy">「生徒ごとの各教科の点数（行）」に「大学ごとの教科の配点重み（列）」を掛けて、生徒×大学の総合スコア表を一気に作るイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 043　ONNX MatMul の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>左 <code class="code-pill">A</code> の形が <code class="code-pill">[2, 3]</code>、右 <code class="code-pill">B</code> の形が <code class="code-pill">[3, 2]</code> のとき、内側の数字（<code class="code-pill">3</code> と <code class="code-pill">3</code>）が一致している必要があります。出力の左上 <code class="code-pill">Y[0, 0]</code> は A の 0 行目 <code class="code-pill">[1, 2, 3]</code> と B の 0 列目 <code class="code-pill">[7, 9, 11]</code> の内積となり、<code class="code-pill">1×7 + 2×9 + 3×11 = 58</code> と求まります。出力の形は外側の数字を組み合わせた <code class="code-pill">[2, 2]</code> になります。3D/4D なら先頭のバッチやヘッド次元ごとにまとめて計算できます。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>LLM をはじめとする Transformer モデルのほぼすべての線形層と Attention 計算（<code class="code-pill">Q × K^T</code> および <code class="code-pill">Attn × V</code>）を担うほか、多層パーセプトロン（MLP）で特徴ベクトルを別の次元空間へ変換する際にも使われます。</p>
+            <p><code class="code-pill">Mul</code> は同じ位置の掛け算、<code class="code-pill">MatMul</code> は行×列の内積です。さらにバイアス加算や転置まで 1 ノードにまとめたい 2D 行列なら <code class="code-pill">Gemm</code> を使います。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 13）</h2>
+          <div class="formula-box">Y[..., i, j] = Σ_k A[..., i, k] · B[..., k, j]</div>
+          <div class="book-prose">
+            <p>A が [..., M, K]、B が [..., K, N] のとき、出力 Y は [broadcast(...), M, N] になります。1 次元ベクトル入力も NumPy 規則でサポートされます。</p>
+            <p>この演算子は入力テンソル 2 個と出力テンソル 1 個を扱います。固有の属性（設定パラメータ）はありません。各入出力の型と形状は表のとおりです。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 043-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">A</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[..., M, K]（または 1D）</code></td>
+              <td>左側の入力テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">B</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[..., K, N]（または 1D）</code></td>
+              <td>右側の入力テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">Y</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[broadcast(...), M, N]</code></td>
+              <td>行列積の結果テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 043　NumPy による ONNX MatMul の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_matmul(A: np.ndarray, B: np.ndarray) -&gt; np.ndarray:
+    return np.matmul(A, B)
+
+# 2D 行列積: [2, 3] @ [3, 2] -&gt; [2, 2]
+A = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.float32)
+B = np.array([[7, 8], [9, 10], [11, 12]], dtype=np.float32)
+print(onnx_matmul(A, B))
+# [[ 58.  64.]
+#  [139. 154.]]
+
+# 3D バッチ行列積: [2, 1, 3] @ [1, 3, 2] -&gt; [2, 1, 2]
+Ab = np.ones((2, 1, 3), dtype=np.float32)
+Bb = np.ones((1, 3, 2), dtype=np.float32)
+print(onnx_matmul(Ab, Bb).shape)  # (2, 1, 2)</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>2D 入力にバイアス加算や転置をまとめたい場合は Gemm が使われますが、3D 以上のテンソル（例: [Batch, Seq, Dim] の線形層）は Gemm が 2D 限定のため MatMul + Add で表現されます。要素ごとの乗算（Mul）と混同しないよう注意してください。量子化モデルでは MatMulInteger や QLinearMatMul といった派生オペレータが使われることがあります。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Gemm.html">例題 041 Gemm（p. 41）</a>、<a class="inline-ref" href="Mul.html">例題 027 Mul（p. 27）</a>、<a class="inline-ref" href="Transpose.html">例題 086 Transpose（p. 86）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 43 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="GroupedMatMul.html">
+          <span class="pager-dir">← 前のページ（p. 42）</span>
+          <span class="pager-title">重要例題 042　GroupedMatMul</span>
+        </a>
+            <a class="book-pager-link next" href="Trilu.html">
+          <span class="pager-dir">次のページ（p. 44） →</span>
+          <span class="pager-title">基本例題 044　Trilu</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

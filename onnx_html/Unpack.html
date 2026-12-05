@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[発展例題 088] ONNX Unpack | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX Unpack。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="Unpack">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-tensor">第4章　テンソル操作・形状変換</a></span>
+          <span class="running-right">発展例題 088　ONNX Unpack</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge important">発展例題</span>
+              <span class="ex-number">088</span>
+              <span class="ex-chapter">第4章 テンソル操作・形状変換（Tensor &amp; Shape）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 3/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX Unpack</h1>
+            <p class="hero-subtitle">1 バイトに詰め込まれた 4-bit などの複数要素を元の要素配列へ展開する</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 29</span>
+                <span class="badge badge-pt">対応: 4-bit bit-unpacking</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__Unpack.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>Unpack は opset 29 で導入され、パックされたバイトテンソルからサブバイト要素を指定軸方向へ展開します。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main"><code class="code-pill">Pack</code> で 1 バイトに詰め込んだ INT4 / FP4 などの低ビットデータを、元の 1 要素ずつの並びへほどいて取り出します（opset 29）。</p>
+            <p class="chart-analogy">2 個入りパックを開封して、1 個ずつお皿に並べ直すイメージです（<code class="code-pill">Pack</code> のちょうど逆操作）。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 088　ONNX Unpack の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>パック済み uint8 配列 <code class="code-pill">[0xa3, 0xc5]</code> を渡します。下位 4bit と上位 4bit を取り出すと、<code class="code-pill">0xa3</code> から <code class="code-pill">[3, 10]</code>、<code class="code-pill">0xc5</code> から <code class="code-pill">[5, 12]</code> が得られます。展開された 4 要素 <code class="code-pill">[3, 10, 5, 12]</code> が得られます。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>4-bit 量子化モデルの圧縮された重みを展開する処理や、サブバイト単位のデータをデコードする場面で用いられます。</p>
+            <p>詰めるのが <code class="code-pill">Pack</code>、ほどくのが <code class="code-pill">Unpack</code>、ほどきつつ float へ戻すのが <code class="code-pill">DequantizePacked</code> です。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 29）</h2>
+          <div class="formula-box">1 個の 8-bit 要素 → 2 個の 4-bit 要素（指定軸が拡大）</div>
+          <div class="book-prose">
+            <p>元サイズが奇数の端数を持つ場合、<code class="code-pill">shape</code> 入力で展開後の正確な長さを指定できます。</p>
+            <p>この演算子は入力テンソル 2 個と出力テンソル 1 個を扱います。動作を制御する属性は 3 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 088-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">input</code></td>
+              <td><code class="code-pill">T1</code></td>
+              <td><code class="code-pill">パック済み形状</code></td>
+              <td>パック済みテンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">shape</code></td>
+              <td><code class="code-pill">int64</code></td>
+              <td><code class="code-pill">[rank]</code></td>
+              <td>展開後の正確な目標形状（端数切り落とし用）。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">output</code></td>
+              <td><code class="code-pill">T2</code></td>
+              <td><code class="code-pill">展開後の形状</code></td>
+              <td>アンパックされた要素テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 088-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">axis</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">-1</code></td>
+              <td>展開する軸。</td>
+            </tr><tr>
+              <td><code class="code-pill">bit_width</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">4</code></td>
+              <td>1 要素のビット幅。</td>
+            </tr><tr>
+              <td><code class="code-pill">to</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">必須</code></td>
+              <td>展開先のデータ型。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 088　NumPy による ONNX Unpack の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+packed = np.array([0xa3, 0xc5], dtype=np.uint8)
+out = np.empty(packed.size * 2, dtype=np.uint8)
+out[0::2] = packed &amp; 0x0F
+out[1::2] = (packed &gt;&gt; 4) &amp; 0x0F
+print(out)  # [ 3 10  5 12]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p><code class="code-pill">Pack</code> と必ず同じ <code class="code-pill">bit_width</code>・ビット順で組み合わせて使います。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Pack.html">例題 075 Pack（p. 75）</a>、<a class="inline-ref" href="DequantizePacked.html">例題 164 DequantizePacked（p. 164）</a>、<a class="inline-ref" href="BitShift.html">例題 046 BitShift（p. 46）</a>、<a class="inline-ref" href="BitwiseAnd.html">例題 047 BitwiseAnd（p. 47）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 88 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="Unique.html">
+          <span class="pager-dir">← 前のページ（p. 87）</span>
+          <span class="pager-title">基本例題 087　Unique</span>
+        </a>
+            <a class="book-pager-link next" href="Unsqueeze.html">
+          <span class="pager-dir">次のページ（p. 89） →</span>
+          <span class="pager-title">基本例題 089　Unsqueeze</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

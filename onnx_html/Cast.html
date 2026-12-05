@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[重要例題 063] ONNX Cast | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX Cast。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="Cast">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-tensor">第4章　テンソル操作・形状変換</a></span>
+          <span class="running-right">重要例題 063　ONNX Cast</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge important">重要例題</span>
+              <span class="ex-number">063</span>
+              <span class="ex-chapter">第4章 テンソル操作・形状変換（Tensor &amp; Shape）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 5/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX Cast</h1>
+            <p class="hero-subtitle">テンソルの形状を変えずに要素のデータ型を変換する</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 28</span>
+                <span class="badge badge-pt">対応: x.to(dtype) / x.float() / x.long()</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__Cast.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>Cast オペレータは入力テンソルの各要素を指定された ONNX TensorProto データ型（<code class="code-pill">to</code> 属性）へ変換します。float32 ⇔ float16/bfloat16 の混合精度変換、bool マスクから float/int への変換、Shape 出力（int64）を浮動小数点計算へ渡す際の型合わせなど、実モデルのグラフ全体にわたって頻出します。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">テンソルの形はそのまま変えずに、中身のデータ型（float32, float16, int64, bool など）だけを変換します。</p>
+            <p class="chart-analogy">「1.7」という数字を、整数しか入らない箱に入れるために「1」へ型替えするイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 063　ONNX Cast の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>小数テンソル <code class="code-pill">[1.7, -2.3, 0.0]</code>（float32）を用意します。<code class="code-pill">int64</code> へ変換すると小数点以下が切り捨てられ <code class="code-pill">[1, -2, 0]</code> に、<code class="code-pill">bool</code> なら 0 以外が true になり <code class="code-pill">[true, true, false]</code> になります。要素の数もテンソルの形も一切変わりません。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>GPU 推論を高速化するために <code class="code-pill">float32</code> を <code class="code-pill">float16</code> や <code class="code-pill">bfloat16</code> へ変換する場面や、比較演算で得た <code class="code-pill">bool</code> マスクを <code class="code-pill">0.0 / 1.0</code> の浮動小数点数へ変えて掛け算する場面で広く用いられます。</p>
+            <p>小数を整数に丸めたい場合は <code class="code-pill">Cast</code> だけだと切り捨てになるため、先に <code class="code-pill">Round</code> を挟んでから <code class="code-pill">Cast</code> します。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 28）</h2>
+          <div class="formula-box">output[i] = cast_{to}(input[i])   （shape(output) == shape(input)）</div>
+          <div class="book-prose">
+            <p>属性 <code class="code-pill">to</code> には TensorProto.DataType の整数列挙値（例: FLOAT=1, UINT8=2, INT32=6, INT64=7, BOOL=9, FLOAT16=10, BFLOAT16=16）を指定します。</p>
+            <p>この演算子は入力テンソル 1 個と出力テンソル 1 個を扱います。動作を制御する属性は 3 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 063-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">input</code></td>
+              <td><code class="code-pill">T1</code></td>
+              <td><code class="code-pill">任意形状</code></td>
+              <td>型変換元の入力テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">output</code></td>
+              <td><code class="code-pill">T2</code></td>
+              <td><code class="code-pill">input と同じ形状</code></td>
+              <td>属性 <code class="code-pill">to</code> で指定したデータ型へ変換された出力テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 063-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">to</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">必須</code></td>
+              <td>変換先の ONNX TensorProto.DataType 番号（例: 1=FLOAT, 7=INT64, 9=BOOL, 10=FLOAT16）。</td>
+            </tr><tr>
+              <td><code class="code-pill">saturate</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">1</code></td>
+              <td>FP8 系など狭レンジ浮動小数点への変換時、範囲外を飽和させるか（1）inf にするか（0）。</td>
+            </tr><tr>
+              <td><code class="code-pill">round_mode</code></td>
+              <td><code class="code-pill">STRING</code></td>
+              <td><code class="code-pill">&quot;nearest&quot;</code></td>
+              <td>opset 25 で追加。FP4/FP8 等への丸めモード指定。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 063　NumPy による ONNX Cast の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_cast(x: np.ndarray, to_dtype) -&gt; np.ndarray:
+    return x.astype(to_dtype)
+
+x_f32 = np.array([1.7, -2.3, 0.0], dtype=np.float32)
+print(onnx_cast(x_f32, np.int64))  # [ 1 -2  0]（小数点以下切り捨て）
+print(onnx_cast(x_f32, np.bool_))  # [ True  True False]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>浮動小数点型から整数型への Cast は最近接丸めではなく 0 方向への切り捨て（truncation）になります。丸めたい場合は先に Round を通します。型を別の既存テンソルに動的に合わせたい場合は CastLike オペレータも利用できます。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Identity.html">例題 073 Identity（p. 73）</a>、<a class="inline-ref" href="Round.html">例題 031 Round（p. 31）</a>、<a class="inline-ref" href="Floor.html">例題 019 Floor（p. 19）</a>、<a class="inline-ref" href="Ceil.html">例題 009 Ceil（p. 9）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 63 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="BitCast.html">
+          <span class="pager-dir">← 前のページ（p. 62）</span>
+          <span class="pager-title">発展例題 062　BitCast</span>
+        </a>
+            <a class="book-pager-link next" href="CastLike.html">
+          <span class="pager-dir">次のページ（p. 64） →</span>
+          <span class="pager-title">基本例題 064　CastLike</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

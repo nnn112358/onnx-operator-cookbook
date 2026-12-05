@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 017] ONNX Exp | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX Exp。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="Exp">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-math">第1章　数学演算</a></span>
+          <span class="running-right">基本例題 017　ONNX Exp</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">017</span>
+              <span class="ex-chapter">第1章 数学演算（Math Operations）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 4/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX Exp</h1>
+            <p class="hero-subtitle">各要素を指数として自然指数関数を計算</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 13</span>
+                <span class="badge badge-pt">対応: torch.exp(x)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__Exp.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>Exp オペレータは入力テンソルの各要素 x に対して自然指数関数 exp(x) = e^x を計算します。Softmax、Sigmoid、ELU、確率分布の対数尤度から確率への変換、物体検出におけるバウンディングボックスの幅・高さのデコードなどで広く使われます。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">ネイピア数 e（約 2.718）を「入力 x 乗」する指数関数です。どんな数を入れても必ずプラスになり、大きい数ほど急激に増えます。</p>
+            <p class="chart-analogy">雪だるま式・複利のように、値が少し増えるだけで結果が急激に倍増する増幅器のイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 017　ONNX Exp の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>入力 <code class="code-pill">[-1, 0, 1, 2]</code> を用意します。<code class="code-pill">e^(-1) ≈ 0.368</code>, <code class="code-pill">e^0 = 1.0</code>, <code class="code-pill">e^1 ≈ 2.718</code>, <code class="code-pill">e^2 ≈ 7.389</code> と計算します。負の数を入れても 0 より大きい正の値になるため、スコアを確率へ変換する前段階に適しています。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>Softmax や Sigmoid の内部でマイナスのスコアを正の重みへ変換するほか、YOLO や SSD などの物体検出モデルで予測した対数スケールの幅・高さから元のピクセルサイズへ戻す処理に使われます。</p>
+            <p>逆の演算が <code class="code-pill">Log</code> です。底が e ではなく 2 や 10 など自由な底を使いたい場合は <code class="code-pill">Pow</code> を使います。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 13）</h2>
+          <div class="formula-box">Y[i] = exp(X[i]) = e^{X[i]}</div>
+          <div class="book-prose">
+            <p>すべての実数 x に対して Y[i] &gt; 0 となり、exp(0) = 1 です。</p>
+            <p>この演算子は入力テンソル 1 個と出力テンソル 1 個を扱います。固有の属性（設定パラメータ）はありません。各入出力の型と形状は表のとおりです。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 017-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">input</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">任意形状</code></td>
+              <td>指数部となる浮動小数点テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">output</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">input と同じ形状</code></td>
+              <td>e^X の計算結果。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 017　NumPy による ONNX Exp の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_exp(X: np.ndarray) -&gt; np.ndarray:
+    return np.exp(X)
+
+X = np.array([-1.0, 0.0, 1.0, 2.0], dtype=np.float32)
+print(np.round(onnx_exp(X), 4))
+# [0.3679 1.     2.7183 7.3891]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>float32 では x &gt; 88.7 付近で inf にオーバーフローするため、Softmax などの計算では最大値を引いてから Exp を適用する数値安定化がよく使われます。2^x や 10^x など e 以外の底を使いたい場合は Pow オペレータを使用します。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Log.html">例題 020 Log（p. 20）</a>、<a class="inline-ref" href="Pow.html">例題 029 Pow（p. 29）</a>、<a class="inline-ref" href="Softmax.html">例題 117 Softmax（p. 117）</a>、<a class="inline-ref" href="ReduceLogSumExp.html">例題 127 ReduceLogSumExp（p. 127）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 17 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="Erf.html">
+          <span class="pager-dir">← 前のページ（p. 16）</span>
+          <span class="pager-title">基本例題 016　Erf</span>
+        </a>
+            <a class="book-pager-link next" href="Expm1.html">
+          <span class="pager-dir">次のページ（p. 18） →</span>
+          <span class="pager-title">基本例題 018　Expm1</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

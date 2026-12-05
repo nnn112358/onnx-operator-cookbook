@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[重要例題 139] ONNX ConvTranspose | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX ConvTranspose。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="ConvTranspose">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-nn">第8章　NN・Attention・プーリング</a></span>
+          <span class="running-right">重要例題 139　ONNX ConvTranspose</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge important">重要例題</span>
+              <span class="ex-number">139</span>
+              <span class="ex-chapter">第8章 NN・Attention・プーリング（NN, Attention &amp; Pooling）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 4/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX ConvTranspose</h1>
+            <p class="hero-subtitle">転置畳み込みで、特徴マップを拡大しながら変換</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 22</span>
+                <span class="badge badge-pt">対応: torch.nn.ConvTranspose2d(...)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__ConvTranspose.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>ConvTranspose（転置畳み込み / 逆畳み込みとも呼ばれる）は、Conv の空間的な写像方向を転置し、学習可能なパラメータを用いて特徴マップを拡大（アップサンプリング）する演算です。U-Net のデコーダ、セグメンテーション、DCGAN などの画像生成モデル、超解像ネットワークで広く使われます。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">入力の 1 マスにカーネルを掛けて広い領域へ展開し、重なった箇所を足し合わせることで特徴マップを拡大する「学習できるアップサンプリング」です。</p>
+            <p class="chart-analogy">スタンプにインク（入力値）を付けて間隔を空けて押し、重なった部分の濃さを足し合わせて大きな絵を描くイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 139　ONNX ConvTranspose の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>入力 <code class="code-pill">2×2</code> の左上の値 <code class="code-pill">1</code> に 2×2 の重みを掛けて、出力 <code class="code-pill">4×4</code> の左上 2×2 領域に広げます。残りの 3 マスもストライド分ずらして広げ、重なりがあれば足し合わせます。入力よりひと回り大きい <code class="code-pill">4×4</code> の出力特徴マップが完成します。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>U-Net や FCN のデコーダで縮小した特徴から元の画素サイズのマスクを復元する場面や、DCGAN などの画像生成モデルで小さなノイズから高解像度画像を生成する処理に用いられます。</p>
+            <p>学習重み付きの拡大が <code class="code-pill">ConvTranspose</code>、補間だけの軽量拡大が <code class="code-pill">Resize</code>、チャネルを空間へ並べ替える拡大が <code class="code-pill">DepthToSpace</code> です。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 22）</h2>
+          <div class="formula-box">out_size = stride × (in_size - 1) + output_padding + ((kernel - 1) × dilation + 1) - pad_begin - pad_end</div>
+          <div class="book-prose">
+            <p>数学的には通常 Conv の逆関数ではなく「線形作用素としての転置（勾配計算と同じ構造）」です。</p>
+            <p>この演算子は入力テンソル 3 個と出力テンソル 1 個を扱います。動作を制御する属性は 6 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 139-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">X</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[N, C, H, W]</code></td>
+              <td>入力特徴マップ。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">W</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[C, M/group, kH, kW]</code></td>
+              <td>重みカーネル（0 次元目が入力 ch C、1 次元目が出力 ch M/group）。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">B</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[M]</code></td>
+              <td>任意の出力チャネル別バイアス。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">Y</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[N, M, outH, outW]</code></td>
+              <td>拡大・変換された出力特徴マップ。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 139-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">strides</code></td>
+              <td><code class="code-pill">INTS</code></td>
+              <td><code class="code-pill">各軸 1</code></td>
+              <td>出力空間での拡大ステップ幅。</td>
+            </tr><tr>
+              <td><code class="code-pill">pads</code></td>
+              <td><code class="code-pill">INTS</code></td>
+              <td><code class="code-pill">各軸 0</code></td>
+              <td>出力の周囲から削るパディング量。</td>
+            </tr><tr>
+              <td><code class="code-pill">output_padding</code></td>
+              <td><code class="code-pill">INTS</code></td>
+              <td><code class="code-pill">各軸 0</code></td>
+              <td>stride &gt; 1 時の出力サイズ曖昧性を解消するための末尾追加サイズ（0 ≤ output_padding &lt; stride）。</td>
+            </tr><tr>
+              <td><code class="code-pill">output_shape</code></td>
+              <td><code class="code-pill">INTS</code></td>
+              <td><code class="code-pill">省略時は式から算出</code></td>
+              <td>目標出力サイズを直接指定する場合に使用。</td>
+            </tr><tr>
+              <td><code class="code-pill">dilations</code></td>
+              <td><code class="code-pill">INTS</code></td>
+              <td><code class="code-pill">各軸 1</code></td>
+              <td>カーネル要素間隔。</td>
+            </tr><tr>
+              <td><code class="code-pill">group</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">1</code></td>
+              <td>チャネルグループ分割数。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 139　NumPy による ONNX ConvTranspose の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_conv_transpose_2d(X: np.ndarray, W: np.ndarray, strides=(2, 2)):
+    N, C, H, W_in = X.shape
+    _, M, kH, kW = W.shape
+    sH, sW = strides
+    outH = (H - 1) * sH + kH
+    outW = (W_in - 1) * sW + kW
+    Y = np.zeros((N, M, outH, outW), dtype=X.dtype)
+    for n in range(N):
+        for c in range(C):
+            for m in range(M):
+                for h in range(H):
+                    for w in range(W_in):
+                        Y[n, m, h*sH:h*sH+kH, w*sW:w*sW+kW] += X[n, c, h, w] * W[c, m]
+    return Y
+
+X = np.array([[[[1.0, 2.0], [3.0, 4.0]]]], dtype=np.float32)  # [1, 1, 2, 2]
+W = np.ones((1, 1, 2, 2), dtype=np.float32)
+print(onnx_conv_transpose_2d(X, W, strides=(2, 2))[0, 0])
+# [[1. 1. 2. 2.]
+#  [1. 1. 2. 2.]
+#  [3. 3. 4. 4.]
+#  [3. 3. 4. 4.]]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>重み W の次元順序が <code class="code-pill">Conv</code> は <code class="code-pill">[M, C/group, kH, kW]</code> であるのに対し、<code class="code-pill">ConvTranspose</code> は <strong><code class="code-pill">[C, M/group, kH, kW]</code></strong> です。カーネルサイズとストライドが割り切れない設定では「チェッカーボード・アーティファクト（市松模様ノイズ）」が出やすいため、近年は <code class="code-pill">Resize + Conv</code> に置き換える設計も多く見られます。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Conv.html">例題 138 Conv（p. 138）</a>、<a class="inline-ref" href="Resize.html">例題 079 Resize（p. 79）</a>、<a class="inline-ref" href="DepthToSpace.html">例題 171 DepthToSpace（p. 171）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 139 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="Conv.html">
+          <span class="pager-dir">← 前のページ（p. 138）</span>
+          <span class="pager-title">重要例題 138　Conv</span>
+        </a>
+            <a class="book-pager-link next" href="DeformConv.html">
+          <span class="pager-dir">次のページ（p. 140） →</span>
+          <span class="pager-title">発展例題 140　DeformConv</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

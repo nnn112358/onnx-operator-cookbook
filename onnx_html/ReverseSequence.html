@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 175] ONNX ReverseSequence | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX ReverseSequence。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="ReverseSequence">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-spatial">第11章　画像・空間・物体検出</a></span>
+          <span class="running-right">基本例題 175　ONNX ReverseSequence</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">175</span>
+              <span class="ex-chapter">第11章 画像・空間・物体検出（Spatial, Image &amp; Detection）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 2/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span><span class="compass-off">◇</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX ReverseSequence</h1>
+            <p class="hero-subtitle">各バッチの系列を、指定された長さまで時間軸方向に反転する</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 28</span>
+                <span class="badge badge-pt">対応: 各バッチ長に応じた部分反転（pack_padded_sequence 併用時等）</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__ReverseSequence.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>ReverseSequence オペレータは可変長の系列データを含むバッチテンソルに対し、各サンプル b ごとに先頭から <code class="code-pill">sequence_lens[b]</code> ステップ分だけを時間軸 <code class="code-pill">time_axis</code> に沿って逆順に並べ替えます。それ以降のパディング領域は移動させずに保持するため、パディング付きバッチでの双方向 RNN 処理に最適です。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">バッチ内の各データごとに「先頭から指定した長さ（<code class="code-pill">sequence_lens</code>）だけ」を逆順にひっくり返し、後ろのパディングは動かさずそのまま残します。</p>
+            <p class="chart-analogy">文字数が異なる文章カード（例: <code class="code-pill">「あいう___」「かき____」</code>）を、空白はそのままで文字部分だけ「<code class="code-pill">ういあ___」「きか____</code>」と逆読みにするイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 175　ONNX ReverseSequence の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>バッチ 0 <code class="code-pill">[&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;PAD&#x27;]</code>（有効長 3）とバッチ 1 <code class="code-pill">[&#x27;X&#x27;, &#x27;Y&#x27;, &#x27;PAD&#x27;, &#x27;PAD&#x27;]</code>（有効長 2）を用意します。バッチ 0 は先頭 3 つだけ反転して <code class="code-pill">[&#x27;C&#x27;, &#x27;B&#x27;, &#x27;A&#x27;, &#x27;PAD&#x27;]</code>、バッチ 1 は先頭 2 つだけ反転して <code class="code-pill">[&#x27;Y&#x27;, &#x27;X&#x27;, &#x27;PAD&#x27;, &#x27;PAD&#x27;]</code> となります。パディングが先頭に来てしまう不具合を防げます。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>長さが異なる音声やテキストのバッチを、双方向 RNN（LSTM / GRU）へ逆向きに流す前後処理で用いられます。</p>
+            <p>全部一律に逆順にするだけなら <code class="code-pill">Slice(steps=-1)</code> ですが、サンプルごとに長さが違うときは <code class="code-pill">ReverseSequence</code> が出番です。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 28）</h2>
+          <div class="formula-box">for b in [0..B-1]:  Y[t, b] = X[seq_len[b] - 1 - t, b]  (t &lt; seq_len[b]),  else X[t, b]</div>
+          <div class="book-prose">
+            <p><code class="code-pill">batch_axis</code> と <code class="code-pill">time_axis</code> は 0 と 1 のいずれかを互いに異なる値で指定します（既定: <code class="code-pill">batch_axis=1, time_axis=0</code>）。</p>
+            <p>この演算子は入力テンソル 2 個と出力テンソル 1 個を扱います。動作を制御する属性は 2 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 175-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">input</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">ランク r ≥ 2（例: [T, B, ...] または [B, T, ...]）</code></td>
+              <td>反転対象の系列テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">sequence_lens</code></td>
+              <td><code class="code-pill">int64</code></td>
+              <td><code class="code-pill">[B]（1次元）</code></td>
+              <td>各バッチ要素で反転する先頭ステップ数。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">Y</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">input と同じ形状</code></td>
+              <td>各サンプルの指定長までが反転された出力テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 175-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">batch_axis</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">1</code></td>
+              <td>バッチ次元（0 または 1）。</td>
+            </tr><tr>
+              <td><code class="code-pill">time_axis</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">0</code></td>
+              <td>時間（系列）次元（0 または 1、batch_axis と異なる値）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 175　NumPy による ONNX ReverseSequence の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_reverse_sequence(X: np.ndarray, seq_lens, batch_axis: int = 1, time_axis: int = 0):
+    Y = X.copy()
+    B = X.shape[batch_axis]
+    for b in range(B):
+        L = int(seq_lens[b])
+        if batch_axis == 1 and time_axis == 0:
+            Y[:L, b] = X[:L, b][::-1]
+        else:
+            Y[b, :L] = X[b, :L][::-1]
+    return Y
+
+# [B=2, T=4]（batch_axis=0, time_axis=1）
+X = np.array([[1, 2, 3, 0], [10, 20, 0, 0]])
+print(onnx_reverse_sequence(X, seq_lens=[3, 2], batch_axis=0, time_axis=1))
+# [[ 3  2  1  0]
+#  [20 10  0  0]]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>既定値は <code class="code-pill">time_axis=0, batch_axis=1</code>（ONNX の LSTM/GRU の既定レイアウト <code class="code-pill">[T, B, D]</code> と統一）です。<code class="code-pill">[B, T, D]</code> 入力を扱うときは属性指定を忘れないよう注意してください。全サンプルで一律に全要素を反転したいだけなら <code class="code-pill">Slice(..., steps=[-1])</code> でも代用できます。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="LSTM.html">例題 148 LSTM（p. 148）</a>、<a class="inline-ref" href="GRU.html">例題 145 GRU（p. 145）</a>、<a class="inline-ref" href="Slice.html">例題 082 Slice（p. 82）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 175 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="NonMaxSuppression.html">
+          <span class="pager-dir">← 前のページ（p. 174）</span>
+          <span class="pager-title">重要例題 174　NonMaxSuppression</span>
+        </a>
+            <a class="book-pager-link next" href="RoiAlign.html">
+          <span class="pager-dir">次のページ（p. 176） →</span>
+          <span class="pager-title">重要例題 176　RoiAlign</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

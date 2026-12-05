@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[重要例題 174] ONNX NonMaxSuppression | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX NonMaxSuppression。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="NonMaxSuppression">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-spatial">第11章　画像・空間・物体検出</a></span>
+          <span class="running-right">重要例題 174　ONNX NonMaxSuppression</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge important">重要例題</span>
+              <span class="ex-number">174</span>
+              <span class="ex-chapter">第11章 画像・空間・物体検出（Spatial, Image &amp; Detection）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 4/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX NonMaxSuppression</h1>
+            <p class="hero-subtitle">重なり合った検出ボックスの中から、スコアが一番高い代表枠だけを残す（NMS）</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 11</span>
+                <span class="badge badge-pt">対応: torchvision.ops.nms(boxes, scores, iou_threshold)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__NonMaxSuppression.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>NonMaxSuppression（NMS）はクラス別・バッチ別に信頼度降順でボックスを選択し、IoU 閾値を超える重複ボックスを抑制します。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">物体検出で同じ犬のまわりに 5 個も枠が重なって出たとき、一番スコアが高い 1 枠だけ残して重複枠を自動で消去する仕上げの必須オペレータです。</p>
+            <p class="chart-analogy">同じ人物に何枚も貼られた付箋の中から、一番自信スコアが高い 1 枚だけ残して重なった付箋を剥がす整理係です。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 174　ONNX NonMaxSuppression の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>スコアが一番高いボックスを選び、採用リストに入れます。そのボックスと重なり度合い（IoU）が <code class="code-pill">iou_threshold</code>（例: 0.5）以上の別ボックスをすべて削除します。残ったボックスで同じ手順をくり返し、生き残った <code class="code-pill">[batch_idx, class_idx, box_idx]</code> を返します。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>YOLO・Faster R-CNN・SSD・RetinaNet など、ほとんどの物体検出モデルで重複する検出枠を整理する最終後処理として使われます。</p>
+            <p>スコア上位だけ選ぶ <code class="code-pill">TopK</code> と違い、ボックス同士の空間的な重なり（IoU）を見て重複を間引くのが <code class="code-pill">NonMaxSuppression</code> です。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 11）</h2>
+          <div class="formula-box">IoU(boxA, boxB) = Area(A ∩ B) / Area(A ∪ B) &gt; iou_threshold なら boxB を除外</div>
+          <div class="book-prose">
+            <p><code class="code-pill">center_point_box=0</code> なら <code class="code-pill">[y1, x1, y2, x2]</code>、<code class="code-pill">1</code> なら <code class="code-pill">[x_center, y_center, width, height]</code> 形式です。</p>
+            <p>入出力テンソルの構成は次の表のとおりです。動作を制御する属性は 1 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 174-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">boxes</code></td>
+              <td><code class="code-pill">float</code></td>
+              <td><code class="code-pill">[N, num_boxes, 4]</code></td>
+              <td>候補枠座標。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">scores</code></td>
+              <td><code class="code-pill">float</code></td>
+              <td><code class="code-pill">[N, num_classes, num_boxes]</code></td>
+              <td>各クラス・各枠の信頼度スコア。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">max_output_boxes_per_class</code></td>
+              <td><code class="code-pill">int64</code></td>
+              <td><code class="code-pill">スカラー</code></td>
+              <td>1クラスあたりの最大出力数。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">iou_threshold / score_threshold</code></td>
+              <td><code class="code-pill">float</code></td>
+              <td><code class="code-pill">スカラー</code></td>
+              <td>IoU 除外しきい値 / 最低スコアしきい値。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">selected_indices</code></td>
+              <td><code class="code-pill">int64</code></td>
+              <td><code class="code-pill">[num_selected, 3]</code></td>
+              <td>生き残った <code class="code-pill">[batch_index, class_index, box_index]</code>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 174-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">center_point_box</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">0</code></td>
+              <td>0=<code class="code-pill">[y1,x1,y2,x2]</code>（既定）、1=<code class="code-pill">[xc,yc,w,h]</code>（YOLO 形式）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 174　NumPy による ONNX NonMaxSuppression の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def iou(a, b):
+    y1, x1 = max(a[0], b[0]), max(a[1], b[1])
+    y2, x2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, y2 - y1) * max(0.0, x2 - x1)
+    area_a = (a[2] - a[0]) * (a[3] - a[1])
+    area_b = (b[2] - b[0]) * (b[3] - b[1])
+    return inter / (area_a + area_b - inter + 1e-9)
+
+print(&#x27;IoU:&#x27;, round(iou([0,0,10,10], [2,2,12,12]), 3))  # 0.471</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p><code class="code-pill">center_point_box=0</code> の座標順は <code class="code-pill">[x1, y1, x2, y2]</code> ではなく <code class="code-pill">[y1, x1, y2, x2]</code>（TensorFlow 準拠）なので、PyTorch モデル変換時は座標の入れ替えに注意してください。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="TopK.html">例題 101 TopK（p. 101）</a>、<a class="inline-ref" href="GatherND.html">例題 095 GatherND（p. 95）</a>、<a class="inline-ref" href="RoiAlign.html">例題 176 RoiAlign（p. 176）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 174 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="ImageDecoder.html">
+          <span class="pager-dir">← 前のページ（p. 173）</span>
+          <span class="pager-title">基本例題 173　ImageDecoder</span>
+        </a>
+            <a class="book-pager-link next" href="ReverseSequence.html">
+          <span class="pager-dir">次のページ（p. 175） →</span>
+          <span class="pager-title">基本例題 175　ReverseSequence</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

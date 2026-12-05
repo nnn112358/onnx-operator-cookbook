@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 044] ONNX Trilu | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX Trilu。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="Trilu">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-linalg">第2章　線形代数</a></span>
+          <span class="running-right">基本例題 044　ONNX Trilu</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">044</span>
+              <span class="ex-chapter">第2章 線形代数（Linear Algebra）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 2/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span><span class="compass-off">◇</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX Trilu</h1>
+            <p class="hero-subtitle">行列の「上三角」または「下三角」だけを残し、反対側を 0 にする</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 14</span>
+                <span class="badge badge-pt">対応: torch.triu(x, k) (upper=1) / torch.tril(x, k) (upper=0)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__Trilu.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>Trilu は入力テンソルの末尾 2 次元に対して上三角（<code class="code-pill">upper=1</code>）または下三角（<code class="code-pill">upper=0</code>）部分を保持し、残りを 0 にします。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">行列を斜めの対角線で半分に分け、右上（上三角）または左下（下三角）だけ残して反対側をすべて 0 にします。</p>
+            <p class="chart-analogy">正方形の表を対角線で折って、片側の三角形だけ残し、もう片側を修正テープ（0）で真っ白に消すイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 044　ONNX Trilu の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p><code class="code-pill">3×3</code> の行列と <code class="code-pill">upper = 0</code>（下三角を残す）、<code class="code-pill">k = 0</code>（対角線ちょうど）を指定します。対角線より右上の 3 マスが <code class="code-pill">0</code> に置き換わります。<code class="code-pill">k = 1</code> にすると境界線が 1 マス右上にずれます。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>GPT などの LLM で未来の単語を見えなくする因果マスク（下三角マスク）を作る場面をはじめ、コレスキー分解や三角行列を扱う線形代数計算で用いられます。</p>
+            <p><code class="code-pill">LessOrEqual</code> でも下三角マスクを作れますが、<code class="code-pill">Trilu</code> なら 1 ノードで任意のオフセット <code class="code-pill">k</code> 付き三角行列を直接作れます。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 14）</h2>
+          <div class="formula-box">upper=1: j &gt;= i + k の要素を保持（それ以外は 0）<br>upper=0: j &lt;= i + k の要素を保持（それ以外は 0）</div>
+          <div class="book-prose">
+            <p>オフセット <code class="code-pill">k</code> は任意のスカラー入力で、既定は 0（主対角線）です。</p>
+            <p>この演算子は入力テンソル 2 個と出力テンソル 1 個を扱います。動作を制御する属性は 1 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 044-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">input</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">[..., M, N]（2D 以上）</code></td>
+              <td>対象行列テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">k</code></td>
+              <td><code class="code-pill">int64</code></td>
+              <td><code class="code-pill">スカラー（0D）</code></td>
+              <td>対角線のオフセット（既定 0）。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">output</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">input と同じ形状</code></td>
+              <td>三角部分のみ残したテンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 044-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">upper</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">1</code></td>
+              <td>1=上三角を残す（triu）、0=下三角を残す（tril）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 044　NumPy による ONNX Trilu の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+x = np.arange(1, 10).reshape(3, 3)
+print(&#x27;下三角 (upper=0):\n&#x27;, np.tril(x, k=0))
+print(&#x27;上三角 (upper=1):\n&#x27;, np.triu(x, k=0))</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>既定値が <code class="code-pill">upper=1</code>（上三角）なので、因果マスク（下三角）を作るときは明示的に <code class="code-pill">upper=0</code> を指定します。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="LessOrEqual.html">例題 057 LessOrEqual（p. 57）</a>、<a class="inline-ref" href="Where.html">例題 060 Where（p. 60）</a>、<a class="inline-ref" href="Attention.html">例題 134 Attention（p. 134）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 44 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="MatMul.html">
+          <span class="pager-dir">← 前のページ（p. 43）</span>
+          <span class="pager-title">重要例題 043　MatMul</span>
+        </a>
+            <a class="book-pager-link next" href="And.html">
+          <span class="pager-dir">次のページ（p. 45） →</span>
+          <span class="pager-title">基本例題 045　And</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

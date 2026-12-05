@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 069] ONNX ConstantOfShape | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX ConstantOfShape。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="ConstantOfShape">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-tensor">第4章　テンソル操作・形状変換</a></span>
+          <span class="running-right">基本例題 069　ONNX ConstantOfShape</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">069</span>
+              <span class="ex-chapter">第4章 テンソル操作・形状変換（Tensor &amp; Shape）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 4/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX ConstantOfShape</h1>
+            <p class="hero-subtitle">指定shapeを一定値で埋めたテンソルを生成する</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 25</span>
+                <span class="badge badge-pt">対応: torch.zeros(shape) / torch.ones(shape) / torch.full(shape, v)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__ConstantOfShape.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>ConstantOfShape オペレータは入力 <code class="code-pill">input</code>（1 次元の int64 形状テンソル）で指定されたサイズを持ち、すべての要素が属性 <code class="code-pill">value</code> のスカラー値で埋められたテンソルを生成します。PyTorch の <code class="code-pill">torch.zeros_like</code> / <code class="code-pill">torch.ones_like</code> / <code class="code-pill">torch.full</code> などを動的バッチサイズ対応で ONNX 化する際に広く使われます。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">指定された形のテンソルを新しく生成し、全マスを同じ 1 つの値（既定は 0.0）で埋めます。</p>
+            <p class="chart-analogy">「縦2×横3の画用紙を用意して、全部を真っ白（0）で塗りつぶす」イメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 069　ONNX ConstantOfShape の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>作りたい形 <code class="code-pill">shape = [2, 3]</code> と、埋める値 <code class="code-pill">value = 7.0</code> を指定します。2行×3列の新しいテンソルが生成されます。全6マスに <code class="code-pill">7.0</code> が入った <code class="code-pill">[[7, 7, 7], [7, 7, 7]]</code> が出力されます。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>入力バッチサイズに合わせて <code class="code-pill">torch.zeros_like(x)</code> や <code class="code-pill">torch.ones_like(x)</code> のような定数テンソルを動的に生成する処理で用いられます。</p>
+            <p>形がずっと固定なら <code class="code-pill">Constant</code>、入力データの大きさに合わせて毎回形を変えたいなら <code class="code-pill">ConstantOfShape</code> です。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 25）</h2>
+          <div class="formula-box">output = full(shape=input, fill_value=value)</div>
+          <div class="book-prose">
+            <p>属性 <code class="code-pill">value</code> を省略した場合、float32 型の 0.0 で埋められます。<code class="code-pill">input</code> が空配列 [] の場合はスカラー（0D テンソル）を生成します。</p>
+            <p>この演算子は入力テンソル 1 個と出力テンソル 1 個を扱います。動作を制御する属性は 1 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 069-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">input</code></td>
+              <td><code class="code-pill">int64</code></td>
+              <td><code class="code-pill">[rank]（1次元、非負整数）</code></td>
+              <td>生成したい出力テンソルの形状を表す 1 次元 int64 テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">output</code></td>
+              <td><code class="code-pill">T2</code></td>
+              <td><code class="code-pill">input で指定された形状</code></td>
+              <td>指定値で埋められた出力テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 069-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">value</code></td>
+              <td><code class="code-pill">TENSOR</code></td>
+              <td><code class="code-pill">0.0 (float32, shape=[1])</code></td>
+              <td>埋めるスカラー値（要素数 1 の TensorProto）。出力のデータ型もこの属性で決まる。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 069　NumPy による ONNX ConstantOfShape の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_constant_of_shape(shape: np.ndarray, value=np.array([0.0], dtype=np.float32)) -&gt; np.ndarray:
+    return np.full(tuple(int(s) for s in shape), value.item(), dtype=value.dtype)
+
+shape = np.array([2, 3], dtype=np.int64)
+print(onnx_constant_of_shape(shape, np.array([1.0], dtype=np.float32)))
+# [[1. 1. 1.]
+#  [1. 1. 1.]]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>出力のデータ型は入力 shape の型（int64）ではなく属性 <code class="code-pill">value</code> の型で決まります。固定サイズでよいなら Constant ノードで足りますが、バッチサイズや系列長が実行時に変わる場合は <code class="code-pill">Shape → ConstantOfShape</code> の組み合わせが必須です。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Constant.html">例題 068 Constant（p. 68）</a>、<a class="inline-ref" href="Expand.html">例題 070 Expand（p. 70）</a>、<a class="inline-ref" href="Tile.html">例題 085 Tile（p. 85）</a>、<a class="inline-ref" href="Pad.html">例題 076 Pad（p. 76）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 69 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="Constant.html">
+          <span class="pager-dir">← 前のページ（p. 68）</span>
+          <span class="pager-title">基本例題 068　Constant</span>
+        </a>
+            <a class="book-pager-link next" href="Expand.html">
+          <span class="pager-dir">次のページ（p. 70） →</span>
+          <span class="pager-title">基本例題 070　Expand</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

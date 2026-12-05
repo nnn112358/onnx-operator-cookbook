@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 009] ONNX Ceil | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX Ceil。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="Ceil">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-math">第1章　数学演算</a></span>
+          <span class="running-right">基本例題 009　ONNX Ceil</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">009</span>
+              <span class="ex-chapter">第1章 数学演算（Math Operations）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 3/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX Ceil</h1>
+            <p class="hero-subtitle">各要素を、その値以上で最も小さい整数へ切り上げ</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 13</span>
+                <span class="badge badge-pt">対応: torch.ceil(x)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__Ceil.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>Ceil オペレータは入力テンソルの各要素 x に対して天井関数 ceil(x)（x 以上で最小の整数値）を計算します。プーリングのサイズ計算、アンカーボックス座標処理、量子化やリサイズ時の出力寸法計算などで使われます。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">小数点以下が少しでもあれば、数直線上で「大きい側（右隣）の整数」へ切り上げます。</p>
+            <p class="chart-analogy">人数 4.2 人を車に乗せるには 5 席必要になるように、余りが出たら 1 つ大きい整数にするイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 009　ONNX Ceil の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>入力 <code class="code-pill">[-1.2, 0.0, 1.2]</code> を数直線上に置いてみます。<code class="code-pill">1.2</code> の右隣の整数は <code class="code-pill">2.0</code>、<code class="code-pill">-1.2</code> の右隣（大きい側）の整数は <code class="code-pill">-1.0</code> です。整数値 <code class="code-pill">[-1.0, 0.0, 2.0]</code> になります（データ型は小数の float のままです）。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>画像の縮小・拡大時に端数が切り捨てられないよう出力サイズを切り上げるときや、アンカーボックスやブロック分割の個数を求めるときに使われます。</p>
+            <p><code class="code-pill">Floor</code> は小さい側へ切り下げ、<code class="code-pill">Round</code> は一番近い整数へ丸めます。特に負の数では <code class="code-pill">ceil(-1.2) = -1</code>、<code class="code-pill">floor(-1.2) = -2</code> と逆方向に動く点に注意してください。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 13）</h2>
+          <div class="formula-box">Y[i] = ⌈X[i]⌉ = min { n ∈ ℤ | n ≥ X[i] }</div>
+          <div class="book-prose">
+            <p>負の数の場合、-1.2 は 0 に近い -1.0 へ切り上げられる点に注意してください（-2.0 ではありません）。</p>
+            <p>この演算子は入力テンソル 1 個と出力テンソル 1 個を扱います。固有の属性（設定パラメータ）はありません。各入出力の型と形状は表のとおりです。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 009-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">X</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">任意形状</code></td>
+              <td>切り上げ対象の浮動小数点テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">Y</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">X と同じ形状</code></td>
+              <td>各要素を切り上げた浮動小数点テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 009　NumPy による ONNX Ceil の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_ceil(X: np.ndarray) -&gt; np.ndarray:
+    return np.ceil(X)
+
+X = np.array([-1.8, -1.2, 0.0, 1.2, 2.0], dtype=np.float32)
+print(onnx_ceil(X))
+# [-1. -1.  0.  2.  2.]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>戻り値の dtype は int64 などの整数型ではなく入力と同じ float 型（float32 等）です。整数型が必要な場合は Cast を続けます。負数では「0 方向への切り上げ」になるため、Floor（-∞ 方向への切り下げ）と挙動を混同しないよう注意が必要です。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="Floor.html">例題 019 Floor（p. 19）</a>、<a class="inline-ref" href="Round.html">例題 031 Round（p. 31）</a>、<a class="inline-ref" href="Cast.html">例題 063 Cast（p. 63）</a>、<a class="inline-ref" href="Clip.html">例題 010 Clip（p. 10）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 9 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="Atanh.html">
+          <span class="pager-dir">← 前のページ（p. 8）</span>
+          <span class="pager-title">発展例題 008　Atanh</span>
+        </a>
+            <a class="book-pager-link next" href="Clip.html">
+          <span class="pager-dir">次のページ（p. 10） →</span>
+          <span class="pager-title">基本例題 010　Clip</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

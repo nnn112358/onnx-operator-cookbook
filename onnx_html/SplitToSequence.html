@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 206] ONNX SplitToSequence | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX SplitToSequence。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="SplitToSequence">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-control">第14章　制御フロー・シーケンス・Optional</a></span>
+          <span class="running-right">基本例題 206　ONNX SplitToSequence</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">206</span>
+              <span class="ex-chapter">第14章 制御フロー・シーケンス・Optional（Control Flow, Sequence &amp; Optional）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 2/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span><span class="compass-off">◇</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX SplitToSequence</h1>
+            <p class="hero-subtitle">1 つのテンソルを指定軸で分割し、テンソルシーケンス（リスト）として返す</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 24</span>
+                <span class="badge badge-pt">対応: torch.split(x, ...) / torch.unbind(x, dim=axis)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__SplitToSequence.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>SplitToSequence は入力テンソルを指定軸で分割し、結果のテンソル群を 1 つの Tensor Sequence として出力します。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">通常の <code class="code-pill">Split</code> は出力ポート数が固定ですが、<code class="code-pill">SplitToSequence</code> は実行時に決まるチャンク数へ分割して 1 本の「リスト（Sequence）」として返します。</p>
+            <p class="chart-analogy">長いロールケーキを「その場の人数ぶん（可変個）」に切り分けて、まとめて 1 つのトレイ（Sequence）に載せて渡すイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 206　ONNX SplitToSequence の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>テンソル <code class="code-pill">input</code> と分割幅 <code class="code-pill">split</code>（スカラーなら均等チャンク幅、1D 配列なら各チャンク長）を渡します。指定軸 <code class="code-pill">axis</code> に沿って切り分けられ、シーケンス出力に収められます。<code class="code-pill">keepdims=0</code>（スカラー分割かつ幅 1）なら、切り分けた軸を消してランクを 1 下げられます。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>PyTorch の <code class="code-pill">torch.unbind</code> や動的チャンク分割 <code class="code-pill">torch.split</code> を ONNX へ変換した箇所で使われます。</p>
+            <p>出力個数が固定なら <code class="code-pill">Split</code>、出力個数が動的に変わるなら <code class="code-pill">SplitToSequence</code> です。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 24）</h2>
+          <div class="formula-box">output_sequence = split_to_list(input, split, axis)</div>
+          <div class="book-prose">
+            <p><code class="code-pill">split</code> 省略時は長さ 1 ずつへ全分割します。</p>
+            <p>この演算子は入力テンソル 2 個と出力テンソル 1 個を扱います。動作を制御する属性は 2 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 206-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">input</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">任意形状</code></td>
+              <td>分割対象のテンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">split</code></td>
+              <td><code class="code-pill">int32 / int64</code></td>
+              <td><code class="code-pill">スカラー または 1D</code></td>
+              <td>各チャンク幅（または一定チャンク幅）。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">output_sequence</code></td>
+              <td><code class="code-pill">seq(T)</code></td>
+              <td><code class="code-pill">分割後のシーケンス</code></td>
+              <td>分割テンソル群のリスト。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 206-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">axis</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">0</code></td>
+              <td>分割する軸。</td>
+            </tr><tr>
+              <td><code class="code-pill">keepdims</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">1</code></td>
+              <td>split 省略またはスカラー 1 のとき分割軸を残すか。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 206　NumPy による ONNX SplitToSequence の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+x = np.arange(6).reshape(3, 2)
+seq = [x[i:i+1] for i in range(3)]
+print(&#x27;個数:&#x27;, len(seq), &#x27;要素0:&#x27;, seq[0].tolist())</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p><code class="code-pill">ConcatFromSequence</code> とちょうど逆操作の関係にあります。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="ConcatFromSequence.html">例題 192 ConcatFromSequence（p. 192）</a>、<a class="inline-ref" href="Split.html">例題 083 Split（p. 83）</a>、<a class="inline-ref" href="SequenceAt.html">例題 199 SequenceAt（p. 199）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 206 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="SequenceMap.html">
+          <span class="pager-dir">← 前のページ（p. 205）</span>
+          <span class="pager-title">発展例題 205　SequenceMap</span>
+        </a>
+            <a class="book-pager-link next" href="RegexFullMatch.html">
+          <span class="pager-dir">次のページ（p. 207） →</span>
+          <span class="pager-title">発展例題 207　RegexFullMatch</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[重要例題 161] ONNX RMSNormalization | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX RMSNormalization。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="RMSNormalization">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-norm">第9章　正規化</a></span>
+          <span class="running-right">重要例題 161　ONNX RMSNormalization</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge important">重要例題</span>
+              <span class="ex-number">161</span>
+              <span class="ex-chapter">第9章 正規化（Normalization）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 5/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX RMSNormalization</h1>
+            <p class="hero-subtitle">平均を引かず、指定軸以降の二乗平均平方根で割る</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 23</span>
+                <span class="badge badge-pt">対応: torch.nn.RMSNorm(normalized_shape, eps=1e-5)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__RMSNormalization.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>RMSNormalization（Root Mean Square Layer Normalization）は、opset 23 で標準化された軽量な正規化オペレータです。LayerNormalization から中心化（平均 μ の減算）とバイアス項を省き、二乗平均平方根（RMS）による再スケーリングのみを行うことで、同等の学習安定性を保ちつつ演算コストを削減します。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">LayerNorm から「平均の引き算」と「バイアス」を省き、二乗平均平方根（RMS）で割って <code class="code-pill">scale</code> を掛けるだけの軽量な現代 LLM 標準正規化です。</p>
+            <p class="chart-analogy">データの中心合わせ（平均引き算）を省いて、全体の大きさ（音量レベル）だけを一定にそろえるイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 161　ONNX RMSNormalization の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>入力 <code class="code-pill">[1, 2, 3, 4]</code> の 2 乗平均 <code class="code-pill">(1+4+9+16)/4 = 7.5</code> を求めます。平方根 <code class="code-pill">RMS = √(7.5 + ε) ≈ 2.739</code> で各要素を割ります。学習済み重み <code class="code-pill">scale</code> を掛けて <code class="code-pill">[0.365, 0.730, 1.095, 1.461]</code> が完成します。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>Llama 2/3、Gemma、Qwen、Mistral など、現代の多くの大規模言語モデル（LLM）で標準的に採用されています。</p>
+            <p><code class="code-pill">LayerNormalization</code> とほぼ同じ精度を保ちつつ、平均計算がないぶん計算量とメモリアクセスを減らせます。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 23）</h2>
+          <div class="formula-box">RMS(X) = √( mean(X², axes=[axis..r-1]) + ε )<br>Y = (X / RMS(X)) · scale</div>
+          <div class="book-prose">
+            <p>中心化しない点が LayerNormalization との決定的な違いです。</p>
+            <p>この演算子は入力テンソル 2 個と出力テンソル 1 個を扱います。動作を制御する属性は 3 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 161-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">X</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">任意形状（例: [B, S, D]）</code></td>
+              <td>入力テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">scale</code></td>
+              <td><code class="code-pill">V</code></td>
+              <td><code class="code-pill">X.shape[axis:]（またはブロードキャスト可能）</code></td>
+              <td>学習済みスケール重み γ。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">Y</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">X と同じ形状</code></td>
+              <td>RMS 正規化後のテンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 161-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">axis</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">-1</code></td>
+              <td>正規化を開始する軸（既定 -1）。</td>
+            </tr><tr>
+              <td><code class="code-pill">epsilon</code></td>
+              <td><code class="code-pill">FLOAT</code></td>
+              <td><code class="code-pill">1e-5</code></td>
+              <td>ゼロ除算防止の微小定数 ε。</td>
+            </tr><tr>
+              <td><code class="code-pill">stash_type</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">1</code></td>
+              <td>RMS 計算の内部精度（1 = float32）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 161　NumPy による ONNX RMSNormalization の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_rms_norm(X: np.ndarray, scale: np.ndarray, axis: int = -1, epsilon: float = 1e-5):
+    axis = axis if axis &gt;= 0 else axis + X.ndim
+    axes = tuple(range(axis, X.ndim))
+    rms = np.sqrt(np.mean(np.square(X), axis=axes, keepdims=True) + epsilon)
+    return (X / rms) * scale
+
+X = np.array([[1.0, 2.0, 3.0, 4.0]], dtype=np.float32)
+scale = np.ones(4, dtype=np.float32)
+print(np.round(onnx_rms_norm(X, scale, axis=-1), 4))
+# [[0.3651 0.7303 1.0954 1.4606]]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>opset 23 で標準化されました。それ以前の opset の LLM モデルでは <code class="code-pill">Pow(2) → ReduceMean → Add(eps) → Sqrt → Div → Mul</code> のサブグラフとして展開されています。Gemma 系モデルでは scale に <code class="code-pill">+1.0</code> のオフセットを足す独自仕様（<code class="code-pill">1 + weight</code>）が使われることがあるため、エクスポート時に加算済みか確認します。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="LayerNormalization.html">例題 157 LayerNormalization（p. 157）</a>、<a class="inline-ref" href="LpNormalization.html">例題 158 LpNormalization（p. 158）</a>、<a class="inline-ref" href="RotaryEmbedding.html">例題 153 RotaryEmbedding（p. 153）</a>、<a class="inline-ref" href="ReduceMean.html">例題 129 ReduceMean（p. 129）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 161 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="MeanVarianceNormalization.html">
+          <span class="pager-dir">← 前のページ（p. 160）</span>
+          <span class="pager-title">基本例題 160　MeanVarianceNormalization</span>
+        </a>
+            <a class="book-pager-link next" href="ConvInteger.html">
+          <span class="pager-dir">次のページ（p. 162） →</span>
+          <span class="pager-title">基本例題 162　ConvInteger</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

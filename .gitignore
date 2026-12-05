@@ -1,0 +1,7 @@
+# Local & legacy files excluded from repository
+.yomiyasu/
+onnx_svg/
+onnx_operater.md
+.DS_Store
+__pycache__/
+*.pyc

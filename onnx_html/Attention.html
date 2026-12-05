@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[重要例題 134] ONNX Attention | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX Attention。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="Attention">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-nn">第8章　NN・Attention・プーリング</a></span>
+          <span class="running-right">重要例題 134　ONNX Attention</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge important">重要例題</span>
+              <span class="ex-number">134</span>
+              <span class="ex-chapter">第8章 NN・Attention・プーリング（NN, Attention &amp; Pooling）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 5/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX Attention</h1>
+            <p class="hero-subtitle">Transformer の中核である Scaled Dot-Product Attention（MHA / GQA / MQA / KV キャッシュ）を 1 ノードで実行</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 25</span>
+                <span class="badge badge-pt">対応: torch.nn.functional.scaled_dot_product_attention(Q, K, V, ...)</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__Attention.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>Attention は MHA（Multi-Head）・GQA（Grouped-Query）・MQA（Multi-Query）、Self/Cross Attention、過去 KV キャッシュ連結、Softcap（Gemma2 等）まで完全網羅した標準 Attention オペレータです。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">Query・Key・Value の 3 つから「どの単語（トークン）にどれだけ注目するか」を計算する、GPT・Llama・ViT などで中核となるオペレータです。</p>
+            <p class="chart-analogy">図書館で「探したいキーワード（Query）」と「各本の見出し（Key）」の相性を比べ、相性が高い本ほど「中身（Value）」をたっぷり混ぜ合わせて答えを作るイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 134　ONNX Attention の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>Query <code class="code-pill">Q</code> と Key <code class="code-pill">K</code> の内積を <code class="code-pill">scale</code>（通常 <code class="code-pill">1/√d</code>）で割って相性スコアを作ります。<code class="code-pill">is_causal=1</code> や <code class="code-pill">attn_mask</code> で見てはいけない未来・パディング位置を隠し、<code class="code-pill">Softmax</code> で確率の重みにします。その重みを Value <code class="code-pill">V</code> に掛けて合計し、注目結果 <code class="code-pill">Y</code>（＋更新済み KV キャッシュ）を出力します。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>Llama・GPT・Qwen・Gemma・Whisper・ViT・Stable Diffusion など、現代のディープラーニングモデル全般で中核層として使われます。</p>
+            <p>従来の <code class="code-pill">MatMul → Div → Add → Softmax → MatMul</code> の 5 ノードを 1 ノードに統合し、FlashAttention などの高速カーネルへ直接マッピングできるようにした公式オペレータです。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 25）</h2>
+          <div class="formula-box">Y = Softmax( (Q · K^T) × scale + attn_mask ) · V</div>
+          <div class="book-prose">
+            <p><code class="code-pill">q_num_heads</code> と <code class="code-pill">kv_num_heads</code> を変えるだけで MHA / GQA / MQA を同じノードで表現できます。</p>
+            <p>入出力テンソルの構成は次の表のとおりです。動作を制御する主要な属性の設定内容もあわせて表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 134-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">Q</code></td>
+              <td><code class="code-pill">T1</code></td>
+              <td><code class="code-pill">[B, Hq, Sq, D] または 3D</code></td>
+              <td>Query テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">K</code></td>
+              <td><code class="code-pill">T1</code></td>
+              <td><code class="code-pill">[B, Hkv, Sk, D] または 3D</code></td>
+              <td>Key テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">V</code></td>
+              <td><code class="code-pill">T2</code></td>
+              <td><code class="code-pill">[B, Hkv, Sk, Dv] または 3D</code></td>
+              <td>Value テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">attn_mask</code></td>
+              <td><code class="code-pill">bool / T1</code></td>
+              <td><code class="code-pill">ブロードキャスト可能</code></td>
+              <td>任意のマスク（bool または加算バイアス）。</td>
+            </tr><tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">past_key / past_value</code></td>
+              <td><code class="code-pill">T1 / T2</code></td>
+              <td><code class="code-pill">[B, Hkv, Spast, D]</code></td>
+              <td>LLM 生成時の過去 KV キャッシュ。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">Y</code></td>
+              <td><code class="code-pill">T1</code></td>
+              <td><code class="code-pill">[B, Hq, Sq, Dv] または 3D</code></td>
+              <td>Attention 出力。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">present_key / present_value</code></td>
+              <td><code class="code-pill">T1 / T2</code></td>
+              <td><code class="code-pill">[B, Hkv, Stotal, D]</code></td>
+              <td>更新後の KV キャッシュ。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-opt">任意</span></td>
+              <td><code class="code-pill">qk_matmul_output</code></td>
+              <td><code class="code-pill">T1</code></td>
+              <td><code class="code-pill">[B, Hq, Sq, Stotal]</code></td>
+              <td>任意の QK スコア出力。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 134-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">is_causal</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">0</code></td>
+              <td>1 にすると因果マスク（未来トークン遮断）を自動適用。</td>
+            </tr><tr>
+              <td><code class="code-pill">scale</code></td>
+              <td><code class="code-pill">FLOAT</code></td>
+              <td><code class="code-pill">1/√head_dim</code></td>
+              <td>QK^T へのスケーリング係数。</td>
+            </tr><tr>
+              <td><code class="code-pill">q_num_heads / kv_num_heads</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">3D 入力時必須</code></td>
+              <td>Query / KV のヘッド数。</td>
+            </tr><tr>
+              <td><code class="code-pill">softcap</code></td>
+              <td><code class="code-pill">FLOAT</code></td>
+              <td><code class="code-pill">0.0</code></td>
+              <td>Gemma2 等の logit softcapping 上限値。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 134　NumPy による ONNX Attention の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+Q = np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32)
+K = np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32)
+V = np.array([[10.0, 20.0], [30.0, 40.0]], dtype=np.float32)
+scores = (Q @ K.T) / np.sqrt(Q.shape[-1])
+w = np.exp(scores - scores.max(-1, keepdims=True))
+w /= w.sum(-1, keepdims=True)
+print(np.round(w @ V, 2))</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>GQA（例: <code class="code-pill">q_num_heads=32, kv_num_heads=8</code>）を明示的にサポートしているため、Llama 3 などの最新 LLM をそのまま 1 ノードで記述できます。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="LinearAttention.html">例題 146 LinearAttention（p. 146）</a>、<a class="inline-ref" href="RotaryEmbedding.html">例題 153 RotaryEmbedding（p. 153）</a>、<a class="inline-ref" href="Softmax.html">例題 117 Softmax（p. 117）</a>、<a class="inline-ref" href="MatMul.html">例題 043 MatMul（p. 43）</a>、<a class="inline-ref" href="TensorScatter.html">例題 100 TensorScatter（p. 100）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 134 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="ReduceSumSquare.html">
+          <span class="pager-dir">← 前のページ（p. 133）</span>
+          <span class="pager-title">基本例題 133　ReduceSumSquare</span>
+        </a>
+            <a class="book-pager-link next" href="AveragePool.html">
+          <span class="pager-dir">次のページ（p. 135） →</span>
+          <span class="pager-title">重要例題 135　AveragePool</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>

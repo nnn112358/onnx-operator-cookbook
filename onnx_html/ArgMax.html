@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja" data-chart="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[基本例題 091] ONNX ArgMax | チャート式 ONNX 演算子大全</title>
+  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX ArgMax。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-op="ArgMax">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
+      <a class="brand" href="index.html">
+        <span class="brand-badge">CHART</span>
+        <span>チャート式 ONNX 演算子大全</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      </div>
+      <button id="searchTrigger" class="search-trigger" type="button">
+        <span>例題を検索...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button id="fontToggle" class="icon-btn" type="button" aria-label="書体切替">明朝</button>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマ切替">明/暗</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="目次">
+      <input id="sidebarFilter" class="sidebar-filter" type="search" placeholder="目次から絞り込み（番号・名称）...">
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main">
+      <article class="book-sheet">
+        <!-- Book Running Header (柱) -->
+        <header class="running-header">
+          <span class="running-left"><a href="index.html#cat-indexing">第5章　インデックス・収集・散布</a></span>
+          <span class="running-right">基本例題 091　ONNX ArgMax</span>
+        </header>
+
+        <!-- Chart-Shiki Example Header -->
+        <section class="ex-header">
+          <div class="ex-header-bar">
+            <div class="ex-label-group">
+              <span class="ex-type-badge">基本例題</span>
+              <span class="ex-number">091</span>
+              <span class="ex-chapter">第5章 インデックス・収集・散布（Indexing, Gather &amp; Scatter）</span>
+            </div>
+            <div class="compass-wrap">
+              <span>重要度</span>
+              <span class="compass-icons" title="重要度・頻出度 4/5"><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-on">◆</span><span class="compass-off">◇</span></span>
+            </div>
+          </div>
+          <div class="ex-header-body">
+            <h1 class="hero-title">ONNX ArgMax</h1>
+            <p class="hero-subtitle">指定軸の最大値そのものではなく位置インデックスを返す</p>
+            <div class="ex-meta-row">
+              <div class="hero-badges">
+                <span class="badge badge-opset">opset 13</span>
+                <span class="badge badge-pt">対応: torch.argmax(x, dim=axis, keepdim=bool(keepdims))</span>
+              </div>
+              <div class="hero-links">
+                <a class="btn-pill" href="https://onnx.ai/onnx/operators/onnx__ArgMax.html" target="_blank" rel="noopener noreferrer">公式仕様 ↗</a>
+                <a class="btn-pill" href="index.html">目次へ</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Overview Paragraph -->
+        <section class="book-prose book-lead-section">
+          <p>ArgMax オペレータは入力テンソルの指定軸 <code class="code-pill">axis</code> に沿って最大値を持つ要素のインデックス（int64）を返します。画像分類やセマンティックセグメンテーションの最終予測クラス決定、言語モデルの貪欲探索（Greedy Decoding）など、推論の後処理でよく使われます。</p>
+        </section>
+
+        <!-- Iconic Red CHART & SOLUTION Box -->
+        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+          <div class="chart-solution-head">
+            <span>CHART &amp; SOLUTION</span>
+            <span class="jp-shishin">指 針</span>
+          </div>
+          <div class="chart-solution-body book-prose">
+            <p class="chart-point-main">一番大きい値そのものではなく、一番大きい値が何番目にあるか（0 始まりの位置番号）を返します。</p>
+            <p class="chart-analogy">徒競走で「1位のタイム（10.2秒）」ではなく「1位になった人のゼッケン番号（3番）」を答えるイメージです。</p>
+          </div>
+        </section>
+
+        <!-- 1. Graph Paper Interactive Figure -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">図解</span>動作の視覚的理解</h2>
+          <figure class="book-figure">
+            <div id="interactiveViz" class="viz-root"></div>
+            <figcaption class="book-caption">図 091　ONNX ArgMax の計算イメージ（要素や操作ボタンを押して結果の変化を確認できます）</figcaption>
+          </figure>
+        </section>
+
+        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <section class="book-section">
+          <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
+          <div class="solution-prose book-prose">
+            <p>犬・猫・鳥の予測スコア <code class="code-pill">[0.15, 0.75, 0.10]</code> を用意します。一番大きいのは <code class="code-pill">0.75</code> で、場所は左から <code class="code-pill">1</code> 番目（0始まり）です。答えとして整数 <code class="code-pill">1</code>（＝猫）が返ります。</p>
+          </div>
+        </section>
+
+        <!-- 3. Review & Comparison (Pure Book Prose, Zero Bullet Lists) -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">検討</span>実用例と類似演算子の比較</h2>
+          <div class="book-prose">
+            <p>画像分類やテキスト分類で最終的な予測クラス ID を確定する場面や、LLM で最も確率が高い次の単語を 1 つ選ぶ処理（Greedy Decoding）で使われます。</p>
+            <p>最大値そのものが欲しいときは <code class="code-pill">ReduceMax</code>、位置（番号）が欲しいときは <code class="code-pill">ArgMax</code>、上位 K 個を両方欲しいときは <code class="code-pill">TopK</code> を使います。</p>
+          </div>
+        </section>
+
+        <!-- 4. Basic Reference / Formula & Booktabs Spec Tables -->
+        <section class="book-section book-section-basic">
+          <h2><span class="sec-tag">基本事項</span>定義・公式・仕様（opset 13）</h2>
+          <div class="formula-box">reduced[...] = argmax_k data[..., k, ...]</div>
+          <div class="book-prose">
+            <p>最大値が複数存在する場合、<code class="code-pill">select_last_index=0</code>（既定）なら最初に見つかった位置、<code class="code-pill">1</code> なら最後の位置を返します。</p>
+            <p>この演算子は入力テンソル 1 個と出力テンソル 1 個を扱います。動作を制御する属性は 3 個定義されています。入出力テンソルおよび属性の仕様を次の表にまとめます。</p>
+          </div>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 091-1　入出力テンソルの仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>区分</th><th>名前</th><th>型</th><th>形状</th><th>意味・役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="io-role io-in">入力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">data</code></td>
+              <td><code class="code-pill">T</code></td>
+              <td><code class="code-pill">任意形状（1次元以上）</code></td>
+              <td>最大値位置を探す入力テンソル。</td>
+            </tr><tr>
+              <td><span class="io-role io-out">出力</span><span class="req-tag req-yes">必須</span></td>
+              <td><code class="code-pill">reduced</code></td>
+              <td><code class="code-pill">int64</code></td>
+              <td><code class="code-pill">keepdims=1 なら axis 長が 1、keepdims=0 なら axis を削除</code></td>
+              <td>最大値のインデックスを格納した int64 テンソル。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+          <figure class="book-table-figure">
+      <figcaption class="table-caption">表 091-2　属性（Attributes）の仕様</figcaption>
+      <div class="table-wrap">
+        <table class="spec booktabs">
+          <thead>
+            <tr><th>属性名</th><th>型</th><th>既定値</th><th>意味・設定内容</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="code-pill">axis</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">0</code></td>
+              <td>最大値を探索する軸（負数指定可）。</td>
+            </tr><tr>
+              <td><code class="code-pill">keepdims</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">1</code></td>
+              <td>1 なら縮約軸をサイズ 1 として残す。0 なら削除する。</td>
+            </tr><tr>
+              <td><code class="code-pill">select_last_index</code></td>
+              <td><code class="code-pill">INT</code></td>
+              <td><code class="code-pill">0</code></td>
+              <td>同率最大値があるとき最後のインデックスを選ぶか（0=最初、1=最後）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+        </section>
+
+        <!-- 5. Practice Code Listing -->
+        <section class="book-section">
+          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <div class="book-prose">
+            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>リスト 091　NumPy による ONNX ArgMax の計算例</span>
+              <button class="copy-btn" type="button">コピー</button>
+            </div>
+            <pre><code>import numpy as np
+
+def onnx_argmax(data: np.ndarray, axis: int = 0, keepdims: int = 1) -&gt; np.ndarray:
+    idx = np.argmax(data, axis=axis).astype(np.int64)
+    return np.expand_dims(idx, axis=axis) if keepdims else idx
+
+logits = np.array([[0.2, 1.5, 0.8], [2.1, 0.4, 2.1]], dtype=np.float32)
+print(onnx_argmax(logits, axis=1, keepdims=0))
+# [1 0]</code></pre>
+          </div>
+        </section>
+
+        <!-- 6. Caution Column (Pure Book Prose inside Red Column) -->
+        <section class="book-section book-section-caution">
+          <h2><span class="sec-tag red">注意</span>実装およびグラフ解釈上の留意点</h2>
+          <div class="caution-prose book-prose">
+            <p>ONNX の <code class="code-pill">keepdims</code> の既定値は <code class="code-pill">1</code> です。NumPy / PyTorch の <code class="code-pill">argmax</code> は既定で次元を削除するため、形状の違いに注意してください。上位 K 個の値とインデックスを両方取得したい場合は TopK オペレータを使用します。</p>
+          </div>
+        </section>
+
+        <!-- 7. Related Examples (Book Cross-Reference Prose) -->
+        <section class="book-section book-section-related">
+          <h2><span class="sec-tag outline">関連例題</span>あわせて参照したい演算子</h2>
+          <div class="book-prose">
+            <p>あわせて確認しておきたい関連演算子として、<a class="inline-ref" href="ArgMin.html">例題 092 ArgMin（p. 92）</a>、<a class="inline-ref" href="ReduceMax.html">例題 128 ReduceMax（p. 128）</a>、<a class="inline-ref" href="TopK.html">例題 101 TopK（p. 101）</a>、<a class="inline-ref" href="Softmax.html">例題 117 Softmax（p. 117）</a> があります。それぞれの定義や適用場面を見比べると、計算グラフ全体の役割分担がより明確になります。</p>
+          </div>
+        </section>
+
+        <!-- Book Folio & Page Turn Navigation -->
+        <footer class="book-footer">
+          <div class="book-folio">— 91 —</div>
+          <nav class="book-pager" aria-label="前後のページ">
+            <a class="book-pager-link prev" href="Upsample.html">
+          <span class="pager-dir">← 前のページ（p. 90）</span>
+          <span class="pager-title">基本例題 090　Upsample</span>
+        </a>
+            <a class="book-pager-link next" href="ArgMin.html">
+          <span class="pager-dir">次のページ（p. 92） →</span>
+          <span class="pager-title">基本例題 092　ArgMin</span>
+        </a>
+          </nav>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="例題検索">
+    <div class="search-modal">
+      <input id="quickSearchInput" class="search-modal-input" type="search" placeholder="全211例題から検索（番号・演算子名・キーワード）...">
+      <div id="quickSearchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="assets/ops-index.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
+  <script src="assets/diagrams_ext.js"></script>
+</body>
+</html>
