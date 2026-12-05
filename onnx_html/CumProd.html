@@ -187,20 +187,29 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 013　NumPy による ONNX CumProd の計算例</span>
+              <span>リスト 013　PyTorch による ONNX CumProd の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-x = np.array([2, 3, 4], dtype=np.float32)
-print(np.cumprod(x))
-# [ 2.  6. 24.]</code></pre>
+class CumProdModel(nn.Module):
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        # 正の入力に対する累積積（opset 18 互換展開。opset 26 以降では標準 CumProd が利用可能）
+        return torch.exp(torch.cumsum(torch.log(x), dim=0))
+
+model = CumProdModel().eval()
+x = torch.tensor([2.0, 3.0, 4.0], dtype=torch.float32)
+print(&quot;PyTorch cumprod:&quot;, torch.cumprod(x, dim=0))
+print(&quot;Exported model:&quot;, model(x))
+
+torch.onnx.export(model, (x,), &quot;cumprod.onnx&quot;, input_names=[&quot;x&quot;], output_names=[&quot;y&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

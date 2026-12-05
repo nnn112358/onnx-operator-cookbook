@@ -176,19 +176,32 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 062　NumPy による ONNX BitCast の計算例</span>
+              <span>リスト 062　PyTorch による ONNX BitCast の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import onnx
+from onnx import helper, TensorProto
+import torch
 
-x = np.array([1.0], dtype=np.float32)
-print(x.view(np.uint32))  # [1065353216] (= 0x3F800000)</code></pre>
+# PyTorch でのビット再解釈（float32 -&gt; int32）
+x = torch.tensor([1.0, -2.0], dtype=torch.float32)
+print(x.view(torch.int32))
+
+# aten::view.dtype は標準エクスポータ未対応のため、ONNX BitCast ノードを直接構築します
+node = helper.make_node(&quot;BitCast&quot;, inputs=[&quot;input&quot;], outputs=[&quot;output&quot;], to=TensorProto.INT32)
+graph = helper.make_graph(
+    [node], &quot;bitcast_graph&quot;,
+    [helper.make_tensor_value_info(&quot;input&quot;, TensorProto.FLOAT, [2])],
+    [helper.make_tensor_value_info(&quot;output&quot;, TensorProto.INT32, [2])],
+)
+onnx_model = helper.make_model(graph, opset_imports=[helper.make_opsetid(&quot;&quot;, 26)])
+onnx.save(onnx_model, &quot;bitcast.onnx&quot;)</code></pre>
           </div>
         </section>
 

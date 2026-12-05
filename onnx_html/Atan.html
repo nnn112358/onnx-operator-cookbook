@@ -159,20 +159,27 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 007　NumPy による ONNX Atan の計算例</span>
+              <span>リスト 007　PyTorch による ONNX Atan の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-x = np.array([-1.0, 0.0, 1.0, 10.0], dtype=np.float32)
-print(np.round(np.arctan(x), 4))
-# [-0.7854  0.      0.7854  1.4711]</code></pre>
+class AtanModel(nn.Module):
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return torch.atan(x)
+
+model = AtanModel().eval()
+x = torch.tensor([-1.0, 0.0, 1.0, 10.0], dtype=torch.float32)
+print(model(x))
+
+torch.onnx.export(model, (x,), &quot;atan.onnx&quot;, input_names=[&quot;X&quot;], output_names=[&quot;Y&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

@@ -205,25 +205,38 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 136　NumPy による ONNX CausalConvWithState の計算例</span>
+              <span>リスト 136　PyTorch による ONNX CausalConvWithState の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
+import torch.nn.functional as F
 
-# K=3, 1ch の因果 1D 畳み込み例
-past = np.array([1.0, 2.0], dtype=np.float32)
-x_new = np.array([3.0], dtype=np.float32)
-w = np.array([0.2, 0.3, 0.5], dtype=np.float32)
-buf = np.concatenate([past, x_new])
-y = np.sum(buf * w)
-next_state = buf[1:]
-print(&#x27;Y:&#x27;, y, &#x27;next_state:&#x27;, next_state)</code></pre>
+class CausalConvWithStateModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(2, 1, 3))
+
+    def forward(self, x: torch.Tensor, past_state: torch.Tensor):
+        # 過去状態 [B, C, K-1] と現在入力 [B, C, T] を連結して因果 1D 畳み込みを実行
+        combined = torch.cat([past_state, x], dim=-1)
+        y = F.conv1d(combined, self.weight, groups=2)
+        present_state = combined[:, :, -2:]
+        return y, present_state
+
+model = CausalConvWithStateModel().eval()
+x = torch.randn(1, 2, 4)
+past_state = torch.zeros(1, 2, 2)
+y, state = model(x, past_state)
+print(y.shape, state.shape)
+
+torch.onnx.export(model, (x, past_state), &quot;causal_conv_with_state.onnx&quot;, input_names=[&quot;X&quot;, &quot;past_state&quot;], output_names=[&quot;Y&quot;, &quot;present_state&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

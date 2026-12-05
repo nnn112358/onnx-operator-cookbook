@@ -203,31 +203,31 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 041　NumPy による ONNX Gemm の計算例</span>
+              <span>リスト 041　PyTorch による ONNX Gemm の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-def onnx_gemm(A, B, C=None, alpha=1.0, beta=1.0, transA=0, transB=0):
-    A_ = A.T if transA else A
-    B_ = B.T if transB else B
-    Y = alpha * np.matmul(A_, B_)
-    if C is not None:
-        Y = Y + beta * C
-    return Y
+class GemmModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.linear = nn.Linear(3, 2)
 
-A = np.array([[1.0, 2.0, 3.0]], dtype=np.float32)          # [1, 3]
-W = np.array([[1.0, 0.0, -1.0], [0.5, 0.5, 0.5]], dtype=np.float32)  # [2, 3]
-b = np.array([0.1, -0.2], dtype=np.float32)                # [2]
-# PyTorch Linear と同じ transB=1 構成
-print(onnx_gemm(A, W, b, transB=1))
-# [[-1.9  2.8]]</code></pre>
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.linear(x)
+
+model = GemmModel().eval()
+x = torch.tensor([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+print(model(x))
+
+torch.onnx.export(model, (x,), &quot;gemm.onnx&quot;, input_names=[&quot;A&quot;], output_names=[&quot;Y&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

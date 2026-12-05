@@ -193,22 +193,30 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 100　NumPy による ONNX TensorScatter の計算例</span>
+              <span>リスト 100　PyTorch による ONNX TensorScatter の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-cache = np.zeros((1, 5, 2), dtype=np.float32)
-upd = np.array([[[9, 9], [8, 8]]], dtype=np.float32)
-pos = 2
-cache[0, pos:pos+2] = upd[0]
-print(cache[0])</code></pre>
+class TensorScatterModel(nn.Module):
+    def forward(self, cache: torch.Tensor, update: torch.Tensor, pos: torch.Tensor) -&gt; torch.Tensor:
+        # 静的 KV キャッシュの指定位置へ書き込む例
+        return cache.index_copy(dim=1, index=pos, source=update)
+
+model = TensorScatterModel().eval()
+cache = torch.zeros(1, 6, 4)
+update = torch.ones(1, 2, 4)
+pos = torch.tensor([2, 3], dtype=torch.int64)
+print(model(cache, update, pos)[0, :, 0])
+
+torch.onnx.export(model, (cache, update, pos), &quot;tensor_scatter.onnx&quot;, input_names=[&quot;past_cache&quot;, &quot;update&quot;, &quot;write_indices&quot;], output_names=[&quot;present_cache&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

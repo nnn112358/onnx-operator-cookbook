@@ -213,39 +213,31 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 139　NumPy による ONNX ConvTranspose の計算例</span>
+              <span>リスト 139　PyTorch による ONNX ConvTranspose の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-def onnx_conv_transpose_2d(X: np.ndarray, W: np.ndarray, strides=(2, 2)):
-    N, C, H, W_in = X.shape
-    _, M, kH, kW = W.shape
-    sH, sW = strides
-    outH = (H - 1) * sH + kH
-    outW = (W_in - 1) * sW + kW
-    Y = np.zeros((N, M, outH, outW), dtype=X.dtype)
-    for n in range(N):
-        for c in range(C):
-            for m in range(M):
-                for h in range(H):
-                    for w in range(W_in):
-                        Y[n, m, h*sH:h*sH+kH, w*sW:w*sW+kW] += X[n, c, h, w] * W[c, m]
-    return Y
+class ConvTransposeModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.deconv = nn.ConvTranspose2d(1, 1, kernel_size=2, stride=2, bias=False)
 
-X = np.array([[[[1.0, 2.0], [3.0, 4.0]]]], dtype=np.float32)  # [1, 1, 2, 2]
-W = np.ones((1, 1, 2, 2), dtype=np.float32)
-print(onnx_conv_transpose_2d(X, W, strides=(2, 2))[0, 0])
-# [[1. 1. 2. 2.]
-#  [1. 1. 2. 2.]
-#  [3. 3. 4. 4.]
-#  [3. 3. 4. 4.]]</code></pre>
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.deconv(x)
+
+model = ConvTransposeModel().eval()
+x = torch.tensor([[[[1.0, 2.0], [3.0, 4.0]]]])
+print(model(x).shape)
+
+torch.onnx.export(model, (x,), &quot;conv_transpose.onnx&quot;, input_names=[&quot;X&quot;], output_names=[&quot;Y&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

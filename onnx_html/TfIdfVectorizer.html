@@ -196,20 +196,37 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 211　NumPy による ONNX TfIdfVectorizer の計算例</span>
+              <span>リスト 211　PyTorch による ONNX TfIdfVectorizer の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>vocab = {&#x27;onnx&#x27;: 0, &#x27;ai&#x27;: 1, &#x27;fast&#x27;: 2}
-idf = [1.5, 1.2, 2.0]
-doc = [&#x27;onnx&#x27;, &#x27;ai&#x27;, &#x27;onnx&#x27;]
-vec = [doc.count(w) * idf[i] for w, i in vocab.items()]
-print(vec)  # [3.0, 1.2, 0.0]</code></pre>
+            <pre><code>import onnx
+from onnx import helper, TensorProto
+import torch
+
+# 単語出現頻度ベクトルと IDF 重みの積（PyTorch Tensor 確認 + ONNX ノード構築）
+tf = torch.tensor([2.0, 1.0])
+idf = torch.tensor([1.5, 2.0])
+print(tf * idf)
+
+node = helper.make_node(
+    &quot;TfIdfVectorizer&quot;, inputs=[&quot;X&quot;], outputs=[&quot;Y&quot;],
+    mode=&quot;TFIDF&quot;, min_gram_length=1, max_gram_length=1,
+    max_skip_count=0, ngram_counts=[0], ngram_indexes=[0, 1],
+    pool_strings=[&quot;onnx&quot;, &quot;ai&quot;], weights=[1.5, 2.0],
+)
+graph = helper.make_graph(
+    [node], &quot;tfidf_graph&quot;,
+    [helper.make_tensor_value_info(&quot;X&quot;, TensorProto.STRING, [None])],
+    [helper.make_tensor_value_info(&quot;Y&quot;, TensorProto.FLOAT, [2])],
+)
+model = helper.make_model(graph, opset_imports=[helper.make_opsetid(&quot;&quot;, 18)])
+onnx.save(model, &quot;tfidf_vectorizer.onnx&quot;)</code></pre>
           </div>
         </section>
 

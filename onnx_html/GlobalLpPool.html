@@ -176,20 +176,28 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 143　NumPy による ONNX GlobalLpPool の計算例</span>
+              <span>リスト 143　PyTorch による ONNX GlobalLpPool の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-x = np.array([[[[3.0, 0.0], [4.0, 0.0]]]], dtype=np.float32)
-y = np.power(np.sum(np.abs(x) ** 2, axis=(2, 3), keepdims=True), 0.5)
-print(y)  # [[[[5.]]]]</code></pre>
+class GlobalLpPoolModel(nn.Module):
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        # p = 2 のグローバル Lp プーリング
+        return torch.linalg.vector_norm(x, ord=2, dim=(2, 3), keepdim=True)
+
+model = GlobalLpPoolModel().eval()
+x = torch.randn(1, 4, 4, 4)
+print(model(x).shape)
+
+torch.onnx.export(model, (x,), &quot;global_lp_pool.onnx&quot;, input_names=[&quot;X&quot;], output_names=[&quot;Y&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

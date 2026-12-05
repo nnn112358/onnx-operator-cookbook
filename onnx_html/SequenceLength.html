@@ -159,17 +159,28 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 204　NumPy による ONNX SequenceLength の計算例</span>
+              <span>リスト 204　PyTorch による ONNX SequenceLength の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>seq = [10, 20, 30]
-print(len(seq))  # 3</code></pre>
+            <pre><code>import torch
+import torch.nn as nn
+
+class SequenceLengthModel(nn.Module):
+    def forward(self, a: torch.Tensor, b: torch.Tensor) -&gt; torch.Tensor:
+        seq = [a, b]
+        return torch.tensor(len(seq), dtype=torch.int64)
+
+scripted = torch.jit.script(SequenceLengthModel().eval())
+a, b = torch.tensor([1.0]), torch.tensor([2.0])
+print(scripted(a, b))
+
+torch.onnx.export(scripted, (a, b), &quot;sequence_length.onnx&quot;, input_names=[&quot;A&quot;, &quot;B&quot;], output_names=[&quot;length&quot;], opset_version=18, dynamo=False)</code></pre>
           </div>
         </section>
 

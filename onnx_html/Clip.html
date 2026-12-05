@@ -171,23 +171,27 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 010　NumPy による ONNX Clip の計算例</span>
+              <span>リスト 010　PyTorch による ONNX Clip の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-def onnx_clip(x: np.ndarray, min_val=None, max_val=None) -&gt; np.ndarray:
-    return np.clip(x, min_val, max_val)
+class ClipModel(nn.Module):
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return torch.clamp(x, min=0.0, max=6.0)
 
-X = np.array([-2.0, 0.0, 3.5, 6.0, 9.2], dtype=np.float32)
-print(onnx_clip(X, 0.0, 6.0))
-# [0.  0.  3.5 6.  6. ]</code></pre>
+model = ClipModel().eval()
+x = torch.tensor([-2.0, 0.0, 3.5, 9.0], dtype=torch.float32)
+print(model(x))
+
+torch.onnx.export(model, (x,), &quot;clip.onnx&quot;, input_names=[&quot;input&quot;], output_names=[&quot;output&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

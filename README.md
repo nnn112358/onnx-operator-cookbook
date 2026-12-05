@@ -3,12 +3,12 @@
 公式 ONNX 標準ドメイン（`ai.onnx`、opset 29 準拠）の全 **211 演算子**を 15 の章へ体系的に分類し、書籍組版スタイルで解説した Web リファレンスおよび PDF 書籍です。
 
 - **Web 版（GitHub Pages）**: https://nnn112358.github.io/onnx-operator-cookbook/
-- **PDF 書籍版（A4 判・全 510 ページ・しおり付き）**: [ONNX_Operator_Cookbook.pdf](ONNX_Operator_Cookbook.pdf)
+- **PDF 書籍版（A4 判・全 553 ページ・しおり付き）**: [ONNX_Operator_Cookbook.pdf](ONNX_Operator_Cookbook.pdf)
 
 ## 特徴
 
 - **公式 `ai.onnx` 全 211 演算子を完全網羅**: 四則演算や形状変換から、Attention・SwiGLU・RotaryEmbedding・4-bit 量子化（Pack / Unpack / DequantizePacked）・STFT / DFT・制御フロー（If / Loop / Scan）まで、1 演算子 1 ページの独立例題として収録しています。
-- **書籍組版構成**: 概要、赤い枠の「指針」、操作可能な方眼ノート「図解」、具体値で手順を追う「解答」、実用例と比較を文章で解説する「検討」、定義式と三本線仕様表の「基本事項」、NumPy による検算「練習」コード、赤枠の「注意」、関連例題の順に読み進められます。
+- **書籍組版構成**: 概要、赤い枠の「指針」、操作可能な方眼ノート「図解」、具体値で手順を追う「解答」、実用例と比較を文章で解説する「検討」、定義式と三本線仕様表の「基本事項」、PyTorch 実装と `torch.onnx.export` による ONNX 変換「練習」コード、赤枠の「注意」、関連例題の順に読み進められます。
 - **和欧混植と見やすい書体設定**: 欧文優先の書体構成（Source Serif 4 / Inter / BIZ UDPMincho / BIZ UDPGothic / JetBrains Mono）を採用し、Web 版では青・黄・白・赤の 4 配色切替・明朝/ゴシック切替・ライト/ダーク切替・即時検索（`Ctrl+K` / `/`）に対応しています。
 
 ## 収録章構成（全 15 章・211 例題）
@@ -36,7 +36,7 @@
 ```text
 .
 ├── README.md
-├── ONNX_Operator_Cookbook.pdf   # A4 判 PDF 書籍（全 510 ページ・目次/しおり付き）
+├── ONNX_Operator_Cookbook.pdf   # A4 判 PDF 書籍（全 553 ページ・目次/しおり付き）
 └── onnx_html/
     ├── index.html               # 表紙・まえがき・目次・奥付
     ├── <OperatorName>.html      # 各演算子の個別解説ページ（211 ファイル）

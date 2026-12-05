@@ -182,29 +182,27 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 078　NumPy による ONNX Reshape の計算例</span>
+              <span>リスト 078　PyTorch による ONNX Reshape の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-def onnx_reshape(data: np.ndarray, shape, allowzero: int = 0) -&gt; np.ndarray:
-    new_shape = list(int(s) for s in shape)
-    if allowzero == 0:
-        for i, s in enumerate(new_shape):
-            if s == 0:
-                new_shape[i] = data.shape[i]
-    return data.reshape(new_shape)
+class ReshapeModel(nn.Module):
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return x.reshape(2, 3)
 
-x = np.arange(12).reshape(2, 6)
-# 0 でバッチ次元(2)をコピーし、-1 で自動推論 -&gt; (2, 2, 3)
-y = onnx_reshape(x, [0, 2, -1])
-print(y.shape)  # (2, 2, 3)</code></pre>
+model = ReshapeModel().eval()
+x = torch.arange(6, dtype=torch.float32)
+print(model(x))
+
+torch.onnx.export(model, (x,), &quot;reshape.onnx&quot;, input_names=[&quot;data&quot;], output_names=[&quot;reshaped&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

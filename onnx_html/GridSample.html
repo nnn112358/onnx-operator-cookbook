@@ -192,41 +192,29 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 172　NumPy による ONNX GridSample の計算例</span>
+              <span>リスト 172　PyTorch による ONNX GridSample の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
+import torch.nn.functional as F
 
-def onnx_grid_sample_nearest(X: np.ndarray, grid: np.ndarray, align_corners: int = 1):
-    N, C, H, W = X.shape
-    _, outH, outW, _ = grid.shape
-    gx, gy = grid[..., 0], grid[..., 1]
-    if align_corners:
-        ix = np.rint((gx + 1.0) * 0.5 * (W - 1)).astype(int)
-        iy = np.rint((gy + 1.0) * 0.5 * (H - 1)).astype(int)
-    else:
-        ix = np.rint(((gx + 1.0) * W - 1.0) * 0.5).astype(int)
-        iy = np.rint(((gy + 1.0) * H - 1.0) * 0.5).astype(int)
-    Y = np.zeros((N, C, outH, outW), dtype=X.dtype)
-    for n in range(N):
-        valid = (ix[n] &gt;= 0) &amp; (ix[n] &lt; W) &amp; (iy[n] &gt;= 0) &amp; (iy[n] &lt; H)
-        cx, cy = np.clip(ix[n], 0, W - 1), np.clip(iy[n], 0, H - 1)
-        Y[n] = np.where(valid[None, :, :], X[n, :, cy, cx], 0.0)
-    return Y
+class GridSampleModel(nn.Module):
+    def forward(self, x: torch.Tensor, grid: torch.Tensor) -&gt; torch.Tensor:
+        return F.grid_sample(x, grid, mode=&quot;bilinear&quot;, padding_mode=&quot;zeros&quot;, align_corners=False)
 
-X = np.array([[[[10, 20], [30, 40]]]], dtype=np.float32)  # [1, 1, 2, 2]
-# 四隅の (x, y) を逆順指定して左右反転
-grid = np.array([[[[1.0, -1.0], [-1.0, -1.0]],
-                  [[1.0,  1.0], [-1.0,  1.0]]]], dtype=np.float32)
-print(onnx_grid_sample_nearest(X, grid, align_corners=1)[0, 0])
-# [[20. 10.]
-#  [40. 30.]]</code></pre>
+model = GridSampleModel().eval()
+x = torch.arange(16, dtype=torch.float32).reshape(1, 1, 4, 4)
+grid = torch.zeros(1, 2, 2, 2)
+print(model(x, grid))
+
+torch.onnx.export(model, (x, grid), &quot;grid_sample.onnx&quot;, input_names=[&quot;X&quot;, &quot;grid&quot;], output_names=[&quot;Y&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

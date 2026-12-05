@@ -171,26 +171,29 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 060　NumPy による ONNX Where の計算例</span>
+              <span>リスト 060　PyTorch による ONNX Where の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-def onnx_where(condition: np.ndarray, X: np.ndarray, Y: np.ndarray) -&gt; np.ndarray:
-    return np.where(condition, X, Y)
+class WhereModel(nn.Module):
+    def forward(self, cond: torch.Tensor, x: torch.Tensor, y: torch.Tensor) -&gt; torch.Tensor:
+        return torch.where(cond, x, y)
 
-cond = np.array([[True, False], [False, True]])
-X = np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32)
-Y = np.array(-1e9, dtype=np.float32)  # スカラーをブロードキャスト
-print(onnx_where(cond, X, Y))
-# [[ 1.e+00 -1.e+09]
-#  [-1.e+09  4.e+00]]</code></pre>
+model = WhereModel().eval()
+cond = torch.tensor([True, False, True])
+x = torch.tensor([10.0, 20.0, 30.0])
+y = torch.tensor([-1.0, -1.0, -1.0])
+print(model(cond, x, y))
+
+torch.onnx.export(model, (cond, x, y), &quot;where.onnx&quot;, input_names=[&quot;condition&quot;, &quot;X&quot;, &quot;Y&quot;], output_names=[&quot;output&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

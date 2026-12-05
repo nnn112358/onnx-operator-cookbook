@@ -165,18 +165,29 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 202　NumPy による ONNX SequenceErase の計算例</span>
+              <span>リスト 202　PyTorch による ONNX SequenceErase の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>seq = [&#x27;T0&#x27;, &#x27;T1&#x27;, &#x27;T2&#x27;]
-res = seq[:1] + seq[2:]
-print(res)  # [&#x27;T0&#x27;, &#x27;T2&#x27;]</code></pre>
+            <pre><code>import torch
+import torch.nn as nn
+
+class SequenceEraseModel(nn.Module):
+    def forward(self, a: torch.Tensor, b: torch.Tensor, c: torch.Tensor) -&gt; torch.Tensor:
+        seq = [a, b, c]
+        seq.pop(1)
+        return torch.stack(seq, dim=0)
+
+scripted = torch.jit.script(SequenceEraseModel().eval())
+a, b, c = torch.tensor([1.0]), torch.tensor([2.0]), torch.tensor([3.0])
+print(scripted(a, b, c))
+
+torch.onnx.export(scripted, (a, b, c), &quot;sequence_erase.onnx&quot;, input_names=[&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], output_names=[&quot;Y&quot;], opset_version=18, dynamo=False)</code></pre>
           </div>
         </section>
 

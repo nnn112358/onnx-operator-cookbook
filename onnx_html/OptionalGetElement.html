@@ -159,18 +159,31 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 196　NumPy による ONNX OptionalGetElement の計算例</span>
+              <span>リスト 196　PyTorch による ONNX OptionalGetElement の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>opt = [10, 20, 30]
-if opt is not None:
-    print(&#x27;unwrapped:&#x27;, opt)</code></pre>
+            <pre><code>import torch
+import torch.nn as nn
+from typing import Optional
+
+class OptionalGetModel(nn.Module):
+    def forward(self, x: torch.Tensor, opt: Optional[torch.Tensor]) -&gt; torch.Tensor:
+        if opt is not None:
+            return x + opt
+        return x
+
+scripted = torch.jit.script(OptionalGetModel().eval())
+x = torch.tensor([1.0, 2.0])
+opt = torch.tensor([5.0, 5.0])
+print(scripted(x, opt))
+
+torch.onnx.export(scripted, (x, opt), &quot;optional_get.onnx&quot;, input_names=[&quot;X&quot;, &quot;opt&quot;], output_names=[&quot;Y&quot;], opset_version=18, dynamo=False)</code></pre>
           </div>
         </section>
 

@@ -194,21 +194,32 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 183　NumPy による ONNX STFT の計算例</span>
+              <span>リスト 183　PyTorch による ONNX STFT の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
 
-sig = np.sin(2 * np.pi * np.arange(32) / 8).astype(np.float32)
-win = np.hanning(8).astype(np.float32)
-frames = [np.fft.rfft(sig[i:i+8] * win) for i in range(0, 32 - 8 + 1, 4)]
-print(&#x27;frames:&#x27;, len(frames), &#x27;freq_bins:&#x27;, len(frames[0]))  # 7, 5</code></pre>
+class STFTModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.register_buffer(&quot;window&quot;, torch.hann_window(16))
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        stft = torch.stft(x, n_fft=16, hop_length=8, window=self.window, return_complex=True)
+        return torch.view_as_real(stft)
+
+model = STFTModel().eval()
+x = torch.randn(1, 64)
+print(model(x).shape)
+
+torch.onnx.export(model, (x,), &quot;stft.onnx&quot;, input_names=[&quot;signal&quot;], output_names=[&quot;output&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 

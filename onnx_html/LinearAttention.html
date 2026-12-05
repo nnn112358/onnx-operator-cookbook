@@ -204,23 +204,33 @@
 
         <!-- 5. Practice Code Listing -->
         <section class="book-section">
-          <h2><span class="sec-tag outline">練習</span>Python（NumPy）による検算</h2>
+          <h2><span class="sec-tag outline">練習</span>PyTorch による実行と ONNX 変換</h2>
           <div class="book-prose">
-            <p>ここまでに確認した定義と計算手順を、手元の Python 環境で NumPy を使って実際に検算します。次のリストを実行すると、具体例の出力を確認できます。</p>
+            <p>ここまでに確認した定義と計算手順を、PyTorch を使って実際に実行し、ONNX 形式へ変換する手順を確認します。次のリストを実行すると、出力結果の確認とあわせて ONNX モデルファイルを書き出せます。</p>
           </div>
           <div class="code-block">
             <div class="code-header">
-              <span>リスト 146　NumPy による ONNX LinearAttention の計算例</span>
+              <span>リスト 146　PyTorch による ONNX LinearAttention の実装と ONNX 変換例</span>
               <button class="copy-btn" type="button">コピー</button>
             </div>
-            <pre><code>import numpy as np
+            <pre><code>import torch
+import torch.nn as nn
+import torch.nn.functional as F
 
-# 最小の線形アテンション（1ステップ状態更新）
-S = np.zeros((2, 2), dtype=np.float32)
-for q, k, v in [([1,0], [1,0], [2,3]), ([0,1], [0,1], [4,5])]:
-    q, k, v = map(lambda a: np.array(a, dtype=np.float32), (q, k, v))
-    S = 0.9 * S + np.outer(k, v)
-    print(&#x27;Y:&#x27;, np.round(q @ S, 2))</code></pre>
+class LinearAttentionModel(nn.Module):
+    def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -&gt; torch.Tensor:
+        # カーネル写像 φ(x) = elu(x) + 1 による O(T·D^2) の線形 Attention
+        qf = F.elu(q) + 1.0
+        kf = F.elu(k) + 1.0
+        kv = torch.einsum(&quot;bhtd,bhtm-&gt;bhdm&quot;, kf, v)
+        z = 1.0 / (torch.einsum(&quot;bhtd,bhd-&gt;bht&quot;, qf, kf.sum(dim=2)) + 1e-6)
+        return torch.einsum(&quot;bhtd,bhdm,bht-&gt;bhtm&quot;, qf, kv, z)
+
+model = LinearAttentionModel().eval()
+q, k, v = torch.randn(1, 2, 6, 4), torch.randn(1, 2, 6, 4), torch.randn(1, 2, 6, 4)
+print(model(q, k, v).shape)
+
+torch.onnx.export(model, (q, k, v), &quot;linear_attention.onnx&quot;, input_names=[&quot;Q&quot;, &quot;K&quot;, &quot;V&quot;], output_names=[&quot;Y&quot;], opset_version=18)</code></pre>
           </div>
         </section>
 
