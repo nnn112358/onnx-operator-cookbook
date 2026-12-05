@@ -1,4 +1,4 @@
-/* ONNX Chart-Shiki Reference - Interactive Helpers & Color Theme Switcher */
+/* ONNX Operator Cookbook - Interactive Helpers & Color Theme Switcher */
 (function () {
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('onnx-docs-theme');
@@ -9,7 +9,7 @@
   root.setAttribute('data-font', savedFont);
 
   window.addEventListener('DOMContentLoaded', () => {
-    // 1. Chart color switcher (青・黄・白・赤チャート)
+    // 1. Color theme switcher (青・黄・白・赤)
     const chartBtns = Array.from(document.querySelectorAll('.chart-dot'));
     const syncChartBtns = () => {
       const cur = root.getAttribute('data-chart') || 'blue';
@@ -72,7 +72,7 @@
       });
     }
 
-    // 4. Populate Chart-Shiki Table of Contents sidebar
+    // 4. Populate Table of Contents sidebar
     const sidebarNav = document.getElementById('sidebarNav');
     const currentOp = document.body.dataset.op || '';
     if (sidebarNav && window.ONNX_OPS && window.ONNX_CATEGORIES) {

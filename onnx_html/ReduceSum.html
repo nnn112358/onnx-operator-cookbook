@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[基本例題 132] ONNX ReduceSum | チャート式 ONNX 演算子大全</title>
-  <meta name="description" content="書籍形式のチャート式スタイルで学ぶ ONNX ReduceSum。指針（CHART）・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
+  <title>[基本例題 132] ONNX ReduceSum | ONNX 演算子大全</title>
+  <meta name="description" content="書籍組版スタイルで学ぶ ONNX ReduceSum。指針・方眼図解・解答・検討・基本事項・練習コード・注意点を文章で丁寧に解説。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,16 +15,16 @@
     <div class="topbar-left">
       <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="目次を開く">☰</button>
       <a class="brand" href="index.html">
-        <span class="brand-badge">CHART</span>
-        <span>チャート式 ONNX 演算子大全</span>
+        <span class="brand-badge">ONNX</span>
+        <span>ONNX 演算子大全</span>
       </a>
     </div>
     <div class="topbar-actions">
-      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
-        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
-        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
-        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
-        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      <div class="chart-switcher" role="group" aria-label="配色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青テーマ">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄テーマ">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白テーマ">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤テーマ">赤</button>
       </div>
       <button id="searchTrigger" class="search-trigger" type="button">
         <span>例題を検索...</span>
@@ -49,7 +49,7 @@
           <span class="running-right">基本例題 132　ONNX ReduceSum</span>
         </header>
 
-        <!-- Chart-Shiki Example Header -->
+        <!-- Example Header -->
         <section class="ex-header">
           <div class="ex-header-bar">
             <div class="ex-label-group">
@@ -83,11 +83,11 @@
           <p>ReduceSum オペレータは入力テンソルの指定軸 <code class="code-pill">axes</code> に沿って要素の合計を計算します。Attention 重み付き和、マスク済み系列長カウント、損失集計、内積計算、統計量計算などあらゆるモデルで頻出します。</p>
         </section>
 
-        <!-- Iconic Red CHART & SOLUTION Box -->
-        <section class="chart-solution-box" aria-label="CHART & SOLUTION 指針">
+        <!-- Red Key Point / Solution Guide Box -->
+        <section class="chart-solution-box" aria-label="指針">
           <div class="chart-solution-head">
-            <span>CHART &amp; SOLUTION</span>
-            <span class="jp-shishin">指 針</span>
+            <span>指 針</span>
+            <span class="jp-shishin">要点と着眼</span>
           </div>
           <div class="chart-solution-body book-prose">
             <p class="chart-point-main">指定した向き（行ごと／列ごと／全体）に沿って、要素をすべて足し合わせる最も基本的な集約演算です。</p>
@@ -104,7 +104,7 @@
           </figure>
         </section>
 
-        <!-- 2. Solution (Continuous Book Prose inside Chart-Shiki Vertical Line) -->
+        <!-- 2. Solution (Continuous Book Prose inside Vertical Line) -->
         <section class="book-section">
           <h2><span class="sec-tag">解答</span>具体例による計算手順</h2>
           <div class="solution-prose book-prose">

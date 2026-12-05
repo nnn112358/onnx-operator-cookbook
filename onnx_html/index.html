@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>チャート式 解法と演習 ONNX 演算子大全（全211演算子）</title>
-  <meta name="description" content="数学参考書『チャート式』の書籍組版スタイルで学ぶ公式 ONNX 全 211 オペレータ完全網羅リファレンス。表紙・まえがき・目次と全211ページの解説を収録。">
+  <title>ONNX 演算子大全（全211演算子）</title>
+  <meta name="description" content="書籍組版スタイルで学ぶ公式 ONNX 全 211 オペレータ完全網羅リファレンス。表紙・まえがき・目次と全211ページの解説を収録。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&family=BIZ+UDPMincho:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,16 +14,16 @@
   <header class="topbar">
     <div class="topbar-left">
       <a class="brand" href="index.html">
-        <span class="brand-badge">CHART</span>
-        <span>チャート式 ONNX 演算子大全</span>
+        <span class="brand-badge">ONNX</span>
+        <span>ONNX 演算子大全</span>
       </a>
     </div>
     <div class="topbar-actions">
-      <div class="chart-switcher" role="group" aria-label="チャート色テーマ">
-        <button class="chart-dot" data-color="blue" type="button" title="青チャート">青</button>
-        <button class="chart-dot" data-color="yellow" type="button" title="黄チャート">黄</button>
-        <button class="chart-dot" data-color="white" type="button" title="白チャート">白</button>
-        <button class="chart-dot" data-color="red" type="button" title="赤チャート">赤</button>
+      <div class="chart-switcher" role="group" aria-label="配色テーマ">
+        <button class="chart-dot" data-color="blue" type="button" title="青テーマ">青</button>
+        <button class="chart-dot" data-color="yellow" type="button" title="黄テーマ">黄</button>
+        <button class="chart-dot" data-color="white" type="button" title="白テーマ">白</button>
+        <button class="chart-dot" data-color="red" type="button" title="赤テーマ">赤</button>
       </div>
       <button id="searchTrigger" class="search-trigger" type="button">
         <span>例題を検索...</span>
@@ -39,12 +39,12 @@
       <!-- Title Page / Cover -->
       <header class="cover-hero">
         <div class="cover-band">
-          <span>新課程　チャート式　解法と演習（ai.onnx opset 29 完全対応）</span>
+          <span>ONNX 演算子リファレンス　解法と演習（ai.onnx opset 29 完全対応）</span>
           <span>全 15 章 ／ 全 211 例題</span>
         </div>
         <div class="cover-body">
-          <span class="cover-kicker">CHART &amp; SOLUTION</span>
-          <h1>チャート式 ONNX 演算子大全</h1>
+          <span class="cover-kicker">ONNX OPERATOR COOKBOOK</span>
+          <h1>ONNX 演算子大全</h1>
           <p class="cover-subtitle">公式 ai.onnx 標準ドメイン 全 211 演算子の仕組み・数式・実例を一冊に収めた詳解リファレンス</p>
         </div>
       </header>
@@ -53,8 +53,8 @@
       <section class="preface-section">
         <h2 class="book-part-title">まえがき　本書の構成と読み方</h2>
         <div class="book-prose">
-          <p>本書は公式 ONNX 標準ドメイン（<code>ai.onnx</code>、opset 29 準拠）に含まれる全 211 個の演算子を 15 の章へ体系的に分類し、1 つの演算子につき 1 ページの独立した例題として解説したリファレンスです。各ページは冒頭の概要に続いて赤い枠で囲んだ「CHART &amp; SOLUTION（指針）」を置き、演算の本質と身近なたとえを先に把握できるように構成しています。そのうえで、実際に触って確かめられる方眼ノートの「図解」、具体値で手順を追う「解答」、実務上の出番と類似演算子との違いを論じる「検討」、定義式と仕様表をまとめた「基本事項」、NumPy による「練習」コード、そして誤用を防ぐ「注意」の順に読み進められます。</p>
-          <p>各例題の見出しには学習の優先度を示すため「基本例題」「重要例題」「発展例題」の区分と 5 段階の重要度印（◆）を添えています。ニューラルネットワークで頻出する演算子には赤帯の「重要例題」または「発展例題」を付し、基礎的な構成要素には青帯の「基本例題」を配しました。なお、画面右上の配色ボタンから青・黄・白・赤の 4 種類のチャート配色と明暗表示を切り替えられるため、読みやすい紙面で通読や辞書的な参照に役立ててください。</p>
+          <p>本書は公式 ONNX 標準ドメイン（<code>ai.onnx</code>、opset 29 準拠）に含まれる全 211 個の演算子を 15 の章へ体系的に分類し、1 つの演算子につき 1 ページの独立した例題として解説したリファレンスです。各ページは冒頭の概要に続いて赤い枠で囲んだ「指針」を置き、演算の本質と身近なたとえを先に把握できるように構成しています。そのうえで、実際に触って確かめられる方眼ノートの「図解」、具体値で手順を追う「解答」、実務上の出番と類似演算子との違いを論じる「検討」、定義式と仕様表をまとめた「基本事項」、NumPy による「練習」コード、そして誤用を防ぐ「注意」の順に読み進められます。</p>
+          <p>各例題の見出しには学習の優先度を示すため「基本例題」「重要例題」「発展例題」の区分と 5 段階の重要度印（◆）を添えています。ニューラルネットワークで頻出する演算子には赤帯の「重要例題」または「発展例題」を付し、基礎的な構成要素には青帯の「基本例題」を配しました。なお、画面右上の配色ボタンから青・黄・白・赤の 4 種類の配色と明暗表示を切り替えられるため、読みやすい紙面で通読や辞書的な参照に役立ててください。</p>
         </div>
       </section>
 
@@ -2998,7 +2998,7 @@
 
       <!-- Colophon (奥付) -->
       <footer class="book-colophon">
-        <div class="colophon-title">チャート式 ONNX 演算子大全</div>
+        <div class="colophon-title">ONNX 演算子大全（ONNX Operator Cookbook）</div>
         <p class="colophon-meta">収録範囲：公式 ONNX 標準ドメイン（ai.onnx）全 211 演算子（opset 29 準拠）。全 15 章、各演算子 1 ページ構成（p. 1–211）。</p>
       </footer>
     </article>

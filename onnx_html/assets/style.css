@@ -1,6 +1,6 @@
-/* ONNX Chart-Shiki (チャート式) Book Typesetting Stylesheet */
+/* ONNX Operator Cookbook - Book Typesetting Stylesheet */
 :root {
-  /* Default: 青チャート (Blue Chart) */
+  /* Default: Blue Theme */
   --chart-main: #004c97;
   --chart-main-dark: #00336b;
   --chart-main-soft: #eaf2fb;
@@ -53,7 +53,7 @@
   --font-body: var(--font-sans);
 }
 
-/* 黄チャート (Yellow Chart) */
+/* Yellow Theme */
 [data-chart="yellow"] {
   --chart-main: #b36b00;
   --chart-main-dark: #7d4a00;
@@ -62,7 +62,7 @@
   --paper-grid: rgba(179, 107, 0, 0.065);
 }
 
-/* 白チャート (White Chart) */
+/* White Theme */
 [data-chart="white"] {
   --chart-main: #1b72b0;
   --chart-main-dark: #104e7a;
@@ -74,7 +74,7 @@
   --paper-grid: rgba(27, 114, 176, 0.05);
 }
 
-/* 赤チャート (Red Chart) */
+/* Red Theme */
 [data-chart="red"] {
   --chart-main: #9e1b20;
   --chart-main-dark: #701014;
@@ -346,7 +346,7 @@ code, pre { font-family: var(--font-mono); }
 .running-header a { color: var(--text-muted); }
 .running-header a:hover { color: var(--chart-main); }
 
-/* ===== Chart-Shiki Example Header ===== */
+/* ===== Example Header ===== */
 .ex-header {
   border: 1.5px solid var(--chart-main);
   margin-bottom: 24px;
@@ -494,7 +494,7 @@ code, pre { font-family: var(--font-mono); }
   margin-bottom: 24px;
 }
 
-/* ===== Iconic Red CHART & SOLUTION (指針) Box ===== */
+/* ===== Red Key Point (指針) Box ===== */
 .chart-solution-box {
   background: var(--chart-red-soft);
   border: 1.5px solid var(--chart-red);
@@ -721,7 +721,7 @@ code, pre { font-family: var(--font-mono); }
 .gate-formula { font-family: var(--font-mono); font-size: 0.76rem; color: var(--chart-red); font-weight: 700; margin-bottom: 4px; }
 .gate-desc { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
 
-/* ===== Chart-Shiki Solution Vertical Line (解答・文章形式) ===== */
+/* ===== Solution Vertical Line (解答・文章形式) ===== */
 .solution-prose {
   border-left: 3px solid var(--chart-main);
   padding: 4px 0 4px 20px;
